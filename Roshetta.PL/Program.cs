@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Roshetta.BLL.Services.Implementations;
+using Roshetta.BLL.Services.Interfaces;
 
 namespace Roshetta.PL
 {
@@ -32,6 +35,19 @@ namespace Roshetta.PL
             });
 
             // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            // Authentication & User Management (Malak)
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services
+          .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+         .AddCookie(options =>
+          {
+              options.LoginPath = "/Account/Login";
+              options.LogoutPath = "/Account/Logout";
+              options.AccessDeniedPath = "/Account/Login";
+              options.ExpireTimeSpan = TimeSpan.FromDays(14);
+              options.SlidingExpiration = true;
+          });
+
 
             var app = builder.Build();
 
@@ -56,7 +72,7 @@ namespace Roshetta.PL
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

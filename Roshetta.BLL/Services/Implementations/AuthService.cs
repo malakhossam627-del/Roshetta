@@ -35,6 +35,15 @@ namespace Roshetta.BLL.Services.Implementations
                 CreatedAt = DateTime.UtcNow
             };
             user.PasswordHash = _hasher.HashPassword(user, dto.Password);
+            // Every new account starts as a Customer
+            const string defaultRole = "Customer";
+            var role = await _db.Set<AppRole>().FirstOrDefaultAsync(r => r.Name == defaultRole);
+            if (role == null)
+            {
+                role = new AppRole { Name = defaultRole };
+                _db.Set<AppRole>().Add(role);
+            }
+            user.UserRoles.Add(new UserRole { Role = role });
 
             _db.Set<AppUser>().Add(user);
             await _db.SaveChangesAsync();

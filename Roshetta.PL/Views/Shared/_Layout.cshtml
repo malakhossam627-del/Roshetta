@@ -50,13 +50,13 @@
                     </a>
                 </li>
                 <li>
-                    <a asp-controller="Home" asp-action="Pharmacy" class="sidebar-link @(currentController == "Home" && currentAction == "Pharmacy" ? "active" : "")">
+                    <a href="javascript:void(0);" onclick="alert('Pharmacy Catalog module (Teammate task)');" class="sidebar-link @(currentController == "Home" && currentAction == "Pharmacy" ? "active" : "")">
                         <i class="bi bi-bag"></i>
                         <span>Pharmacy</span>
                     </a>
                 </li>
                 <li>
-                    <a asp-controller="Home" asp-action="Medications" class="sidebar-link @(currentController == "Home" && currentAction == "Medications" ? "active" : "")">
+                    <a href="javascript:void(0);" onclick="alert('Medication Plan module (Teammate task)');" class="sidebar-link @(currentController == "Home" && currentAction == "Medications" ? "active" : "")">
                         <i class="bi bi-file-earmark-plus"></i>
                         <span>My Medications</span>
                     </a>
@@ -81,7 +81,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="javascript:void(0);" onclick="alert('Profile: Nourhan Gamal (Customer Account)');" class="sidebar-link">
+                    <a href="javascript:void(0);" onclick="alert('Profile: @userName (Customer Account)');" class="sidebar-link">
                         <i class="bi bi-person"></i>
                         <span>Profile</span>
                     </a>
@@ -90,7 +90,7 @@
 
             <!-- Sidebar Footer / Logout -->
             <div class="sidebar-footer">
-                <a asp-controller="Home" asp-action="Landing" class="sidebar-logout-btn" title="Logout / View Landing Page">
+                <a asp-controller="Home" asp-action="Index" class="sidebar-logout-btn" title="Logout / View Landing Page">
                     <i class="bi bi-box-arrow-left"></i>
                     <span>Logout</span>
                 </a>
@@ -151,7 +151,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" asp-controller="Home" asp-action="Landing">
+                                <a class="dropdown-item py-2" asp-controller="Home" asp-action="Index">
                                     <i class="bi bi-house me-2 text-secondary"></i>Landing Page
                                 </a>
                             </li>

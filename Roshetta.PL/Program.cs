@@ -40,6 +40,13 @@ namespace Roshetta.PL
             builder.Services.AddScoped<ICartService, CartService>();
             builder.Services.AddScoped<IOrderService, OrderService>();
 
+            // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
+            builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
+            builder.Services.AddScoped<IPharmacyDashboardService, PharmacyDashboardService>();
+            builder.Services.AddScoped<IInventoryService, InventoryService>();
+            builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
+            builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
+
             var app = builder.Build();
 
             // Initialize Database Schema & Seed Demonstration Data
@@ -49,6 +56,7 @@ namespace Roshetta.PL
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
                 DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {

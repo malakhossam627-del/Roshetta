@@ -1,0 +1,86 @@
+@model PharmacistOrderDetailsDto
+@{
+    ViewData["Title"] = "Review prescription " + Model.OrderNumber;
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-filter="Review" class="text-decoration-none" style="color: var(--primary-blue);">Needs review</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.OrderNumber</li>
+        </ol>
+    </nav>
+    <h1 class="ph-page-title mb-1">Review prescription</h1>
+    <p class="ph-page-sub mb-4">@Model.OrderNumber &bull; @Model.CustomerName &bull; placed @Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</p>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="rosetta-card">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Medicines in this order</h2></div>
+                <div class="ph-table-wrap">
+                    <table class="ph-table">
+                        <thead><tr><th>Product</th><th class="text-center">Qty</th><th class="text-end">Line total</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td><span class="ph-cell-title">@item.ProductName</span> <span class="@(item.IsRx ? "badge-rx" : "badge-otc") ms-1">@(item.IsRx ? "Rx" : "OTC")</span></td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end fw-bold">@item.LineTotal.ToString("N2")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="rosetta-card-body">
+                    <div class="summary-row total-row mt-0 pt-0 border-0"><span>Total</span><span>@Model.TotalAmount.ToString("N2") EGP</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="rosetta-card mb-4">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Approve</h2></div>
+                <div class="rosetta-card-body">
+                    <p class="text-secondary">Confirm each check before approving. Approving moves the order to Confirmed.</p>
+                    <label class="ph-check"><input type="checkbox" class="rx-check" /><span>The prescription is valid and legible</span></label>
+                    <label class="ph-check"><input type="checkbox" class="rx-check" /><span>Medicines and strengths match the prescription</span></label>
+                    <label class="ph-check"><input type="checkbox" class="rx-check" /><span>I checked for obvious interactions or duplicates</span></label>
+
+                    <form method="post" asp-action="Approve" asp-route-id="@Model.OrderId" class="mt-3">
+                        <button type="submit" id="approveBtn" class="btn-rosetta-success w-100 justify-content-center" disabled>
+                            <i class="bi bi-check-circle"></i> Approve order
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="rosetta-card">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Reject</h2></div>
+                <div class="rosetta-card-body">
+                    <form method="post" asp-action="Reject">
+                        <input type="hidden" name="OrderId" value="@Model.OrderId" />
+                        <label for="reason" class="form-label-rosetta">Reason (the customer will see this)</label>
+                        <textarea id="reason" name="Reason" rows="3" minlength="5" maxlength="500" required
+                                  class="form-control form-control-rosetta mb-3" placeholder="For example: prescription is expired"></textarea>
+                        <button type="submit" class="btn-rosetta-danger w-100"><i class="bi bi-x-circle"></i> Reject order</button>
+                    </form>
+                    <p class="ph-cell-sub mt-3 mb-0">Rejecting returns the items to stock.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var checks = document.querySelectorAll('.rx-check');
+            var btn = document.getElementById('approveBtn');
+            function sync() { btn.disabled = !Array.prototype.every.call(checks, function (c) { return c.checked; }); }
+            checks.forEach(function (c) { c.addEventListener('change', sync); });
+            sync();
+        })();
+    </script>
+}

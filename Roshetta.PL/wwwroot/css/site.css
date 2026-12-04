@@ -128,18 +128,25 @@ p, span, a, button, input, select, textarea {
   font-family: var(--font-logo) !important;
   font-size: 2.6rem;
   line-height: 1;
-  color: #ffffff;
+  color: #E6F7F1;
   text-decoration: none;
   font-weight: 400;
   letter-spacing: 0.5px;
   position: relative;
   display: inline-block;
   padding-bottom: 4px;
-  border-bottom: 2.5px solid rgba(255, 255, 255, 0.85);
+  border-bottom: 2.5px solid #E6F7F1;
 }
 
 .sidebar-brand-text:hover {
-  color: var(--secondary-blue);
+  color: #ffffff;
+}
+
+.sidebar-logo-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 6px;
 }
 
 /* Sidebar Menu */
@@ -180,10 +187,13 @@ p, span, a, button, input, select, textarea {
 /* Active State Pill - matches Image 1 (translucent white rounded rect) */
 .sidebar-link.active {
   color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
   font-weight: 700;
+  /* Glass: translucent gradient + blur + light edge */
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.10) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(15, 35, 86, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .sidebar-badge {
@@ -545,7 +555,7 @@ p, span, a, button, input, select, textarea {
 }
 
 .btn-explore-gradient {
-  background: linear-gradient(135deg, #3B82F6 0%, #1E3A8A 100%);
+  background: linear-gradient(135deg, #6EDB9C 0%, #22C55E 100%);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-pill);
@@ -556,15 +566,15 @@ p, span, a, button, input, select, textarea {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(30, 58, 138, 0.3);
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
   transition: all 0.25s ease;
   width: fit-content;
 }
 
 .btn-explore-gradient:hover {
-  background: linear-gradient(135deg, #2563EB 0%, #162D6E 100%);
+  background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.45);
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
   transform: translateY(-1px);
 }
 
@@ -638,7 +648,7 @@ p, span, a, button, input, select, textarea {
 }
 
 .btn-add-cart-green {
-  background-color: var(--success-green);
+  background: linear-gradient(135deg, #6EDB9C 0%, #22C55E 100%);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-pill);
@@ -654,7 +664,7 @@ p, span, a, button, input, select, textarea {
 }
 
 .btn-add-cart-green:hover {
-  background-color: var(--success-green-hover);
+  background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%);
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
 }
@@ -712,8 +722,8 @@ p, span, a, button, input, select, textarea {
 }
 
 .btn-rosetta-primary {
-  background-color: var(--primary-blue);
-  border-color: var(--primary-blue);
+  background: linear-gradient(135deg, #6EDB9C 0%, #22C55E 100%);
+  border-color: #22C55E;
   color: #fff;
   font-weight: 700;
   border-radius: var(--radius-sm);
@@ -727,7 +737,7 @@ p, span, a, button, input, select, textarea {
 }
 
 .btn-rosetta-primary:hover {
-  background-color: var(--primary-blue-hover);
+  background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%);
   color: #fff;
 }
 

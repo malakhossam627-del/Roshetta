@@ -1,0 +1,67 @@
+@model List<MedicineReviewItemDto>
+@{
+    ViewData["Title"] = "Medicine content review";
+    var status = ViewBag.Status as string ?? "Pending";
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <div class="mb-3">
+        <h1 class="ph-page-title">Medicine content review</h1>
+        <p class="ph-page-sub">Uses, side effects and warnings are shown to customers only after a named reviewer approves them.</p>
+    </div>
+
+    <partial name="_PharmacyNav" />
+
+    <div class="ph-tabs mb-4">
+        <a asp-action="Index" asp-route-status="Pending" class="order-filter-tab @(status == "Pending" ? "active" : "")">Waiting for review</a>
+        <a asp-action="Index" asp-route-status="Approved" class="order-filter-tab @(status == "Approved" ? "active" : "")">Approved</a>
+        <a asp-action="Index" asp-route-status="Rejected" class="order-filter-tab @(status == "Rejected" ? "active" : "")">Rejected</a>
+        <a asp-action="Index" asp-route-status="All" class="order-filter-tab @(status == "All" ? "active" : "")">All</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-box">
+            <div class="empty-state-icon"><i class="bi bi-clipboard2-check"></i></div>
+            <h3 class="h4 fw-bold">Nothing to review here</h3>
+            <p class="text-secondary mb-0">Medicines in this state will appear in this list.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rosetta-card">
+            <div class="ph-table-wrap">
+                <table class="ph-table">
+                    <thead><tr><th>Medicine</th><th>Type</th><th>Status</th><th>Version</th><th>Reviewed by</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="ph-cell-title">@m.NameEn</div>
+                                <div class="ph-cell-sub">@m.NameAr</div>
+                            </td>
+                            <td><span class="@(string.Equals(m.PrescriptionType, "Rx", StringComparison.OrdinalIgnoreCase) ? "badge-rx" : "badge-otc")">@(m.PrescriptionType ?? "OTC")</span></td>
+                            <td><partial name="_StatusBadge" model="m.ContentStatus" /></td>
+                            <td>@(m.ContentVersion ?? "-")</td>
+                            <td>
+                                @if (m.ReviewedBy != null)
+                                {
+                                    <div>@m.ReviewedBy</div>
+                                    <div class="ph-cell-sub">@(m.ReviewedAt?.ToString("dd MMM yyyy"))</div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not reviewed</span>
+                                }
+                            </td>
+                            <td class="text-end"><a asp-action="Details" asp-route-id="@m.MedicineId" class="btn-rosetta-secondary py-1 px-3">@(m.ContentStatus == "Pending" ? "Review" : "View")</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

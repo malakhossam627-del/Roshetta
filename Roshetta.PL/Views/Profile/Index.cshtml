@@ -1,0 +1,38 @@
+@model Roshetta.BLL.DTOs.ProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+    var img = ViewBag.ImageUrl as string;
+}
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="pf-page">
+    <div class="pf-card">
+        @if (TempData["Success"] != null)
+        {
+            <div class="pf-alert">@TempData["Success"]</div>
+        }
+
+        <div class="pf-avatar">
+            @if (!string.IsNullOrEmpty(img))
+            {
+                <img src="@img" alt="Profile photo" />
+            }
+            else
+            {
+                <span>@Model.FullName.Substring(0, 1).ToUpper()</span>
+            }
+        </div>
+
+        <h1 class="pf-name">@Model.FullName</h1>
+        <p class="pf-email">@Model.Email</p>
+
+        <div class="pf-info">
+            <div class="pf-row"><span>Full name</span><strong>@Model.FullName</strong></div>
+            <div class="pf-row"><span>Email</span><strong>@Model.Email</strong></div>
+            <div class="pf-row"><span>Phone</span><strong>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not added" : Model.Phone)</strong></div>
+            <div class="pf-row"><span>Member since</span><strong>@Model.CreatedAt.ToString("MMM dd, yyyy")</strong></div>
+        </div>
+
+        <a asp-action="Edit" class="pf-btn">Edit Profile</a>
+    </div>
+</div>

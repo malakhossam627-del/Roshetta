@@ -37,6 +37,8 @@ namespace Roshetta.PL
             // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
             // Authentication & User Management (Malak)
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IProfileService, ProfileService>();
+
             builder.Services
           .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
          .AddCookie(options =>

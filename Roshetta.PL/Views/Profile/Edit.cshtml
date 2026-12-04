@@ -1,0 +1,66 @@
+@model Roshetta.BLL.DTOs.EditProfileDto
+@{
+    ViewData["Title"] = "Edit Profile";
+    var img = ViewBag.ImageUrl as string;
+}
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="pf-page">
+    <div class="pf-card">
+        <h1 class="pf-name">Edit Profile</h1>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="pf-alert pf-alert-error"></div>
+
+            <div class="pf-avatar pf-avatar-edit">
+                <img id="pfPreview" src="@img" alt="" style="@(string.IsNullOrEmpty(img) ? "display:none" : "")" />
+                @if (string.IsNullOrEmpty(img))
+                {
+                    <span id="pfInitial">@((Model.FullName ?? "?").Substring(0, 1).ToUpper())</span>
+                }
+            </div>
+            <label class="pf-upload">
+                Change photo
+                <input type="file" name="image" id="pfImage" accept=".jpg,.jpeg,.png,.webp" hidden />
+            </label>
+
+            <div class="pf-field">
+                <label asp-for="FullName">Full name</label>
+                <input asp-for="FullName" class="pf-input" />
+                <span asp-validation-for="FullName" class="pf-error"></span>
+            </div>
+
+            <div class="pf-field">
+                <label>Email</label>
+                <input class="pf-input" value="@ViewBag.Email" disabled />
+                <small class="pf-hint">Email can't be changed.</small>
+            </div>
+
+            <div class="pf-field">
+                <label asp-for="Phone">Phone</label>
+                <input asp-for="Phone" class="pf-input" />
+                <span asp-validation-for="Phone" class="pf-error"></span>
+            </div>
+
+            <div class="pf-actions">
+                <button type="submit" class="pf-btn">Save Changes</button>
+                <a asp-action="Index" class="pf-btn pf-btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        document.getElementById('pfImage').addEventListener('change', function (e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const p = document.getElementById('pfPreview');
+            p.src = URL.createObjectURL(f);
+            p.style.display = 'block';
+            const i = document.getElementById('pfInitial');
+            if (i) i.style.display = 'none';
+        });
+    </script>
+}

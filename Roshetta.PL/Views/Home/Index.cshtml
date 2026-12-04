@@ -158,6 +158,15 @@
                             </div>
                             <div class="text-muted small mb-3">@item.Product.Strength &bull; @item.Product.DosageForm</div>
 
+                            @if (item.StockQuantity <= 0)
+                            {
+                                <button type="button" class="btn-add-cart-green" disabled aria-disabled="true">
+                                    <i class="bi bi-slash-circle "></i> Out of stock
+                                </button>
+                                <div class="text-center text-secondary small mt-2">You can order this once it is back in stock.</div>
+                            }
+                            else
+                            {
                             <form asp-controller="Cart" asp-action="Add" method="post" class="mt-auto add-to-cart-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="inventoryId" value="@item.InventoryId" />
@@ -166,6 +175,7 @@
                                     <i class="bi bi-cart-plus"></i> Add to Cart
                                 </button>
                             </form>
+                            }
                         </div>
                     </div>
                 }
@@ -197,7 +207,12 @@
                     type: 'POST',
                     data: form.serialize(),
                     success: function(res) {
-                        btn.prop('disabled', false).html('<i class="bi bi-check2"></i> Added!');
+                        if (res && res.success === false) {
+                            btn.prop('disabled', false).attr('title', res.message || '').html('<i class="bi bi-x-circle "></i> Not available');
+                            setTimeout(function() { btn.html(originalHtml).removeAttr('title'); }, 2500);
+                            return;
+                        }
+                        btn.prop('disabled', false).html('<i class="bi bi-check2 "></i> Added!');
                         setTimeout(function() {
                             btn.html(originalHtml);
                         }, 2000);

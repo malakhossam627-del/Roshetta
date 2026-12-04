@@ -663,7 +663,16 @@ p, span, a, button, input, select, textarea {
   width: 100%;
 }
 
-.btn-add-cart-green:hover {
+.btn-add-cart-green:disabled,
+.btn-add-cart-green[disabled] {
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.btn-add-cart-green:hover:not(:disabled) {
   background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%);
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);

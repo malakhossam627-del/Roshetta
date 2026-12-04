@@ -95,7 +95,7 @@
                             <span class="badge @(isRx ? "badge-rx" : "badge-otc")">
                                 @(isRx ? "Prescription (Rx)" : "OTC Medicine")
                             </span>
-                            <span class="text-muted small">@item.StockQuantity in stock</span>
+                            <span class="text-muted small">@(item.StockQuantity <= 0 ? "Out of stock" : item.StockQuantity + " in stock")</span>
                         </div>
 
                         <h2 class="medicine-card-title">
@@ -120,6 +120,15 @@
                             </span>
                         </div>
 
+                        @if (item.StockQuantity <= 0)
+                        {
+                            <button type="button" class="btn-add-cart-green" disabled aria-disabled="true">
+                                <i class="bi bi-slash-circle me-1"></i> Out of stock
+                            </button>
+                            <div class="text-center text-secondary small mt-2">You can order this once it is back in stock.</div>
+                        }
+                        else
+                        {
                         <form asp-controller="Cart" asp-action="Add" method="post" class="add-to-cart-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="inventoryId" value="@item.InventoryId" />
@@ -128,6 +137,7 @@
                                 <i class="bi bi-cart-plus me-1"></i> Add to cart
                             </button>
                         </form>
+                        }
                     </div>
                 </div>
             </div>
@@ -158,6 +168,11 @@
                     type: 'POST',
                     data: form.serialize(),
                     success: function(res) {
+                        if (res && res.success === false) {
+                            btn.prop('disabled', false).attr('title', res.message || '').html('<i class="bi bi-x-circle me-1"></i> Not available');
+                            setTimeout(function() { btn.html(originalHtml).removeAttr('title'); }, 2500);
+                            return;
+                        }
                         btn.prop('disabled', false).html('<i class="bi bi-check2 me-1"></i> Added!');
                         setTimeout(function() {
                             btn.html(originalHtml);

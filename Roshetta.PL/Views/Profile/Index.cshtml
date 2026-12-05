@@ -45,6 +45,11 @@
             <div class="pr-row"><span class="pr-label">Full Name</span><span class="pr-value">@Model.FullName</span></div>
             <div class="pr-row"><span class="pr-label">Email Address</span><span class="pr-value">@Model.Email</span></div>
             <div class="pr-row"><span class="pr-label">Phone Number</span><span class="pr-value">@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not added" : Model.Phone)</span></div>
+            <div class="pr-row">
+                    <span class="pr-label-wide">Delivery Addresses</span>
+                    <a asp-controller="Address" asp-action="Index" class="pr-link">Manage <i
+                        class="bi bi-chevron-right"></i></a>
+                    </div>
         </section>
 
         <!-- Account & security (UI only except status) -->
@@ -66,6 +71,11 @@
                     <span class="pr-badge pr-badge-off">Inactive</span>
                 }
             </div>
+                            <div class="pr-row">
+                                <span class="pr-label-wide">Privacy &amp; Consent</span>
+                                <a asp-controller="Consent" asp-action="Index" class="pr-link">Manage <i
+                                    class="bi bi-chevron-right"></i></a>
+                                </div>
         </section>
     </div>
 

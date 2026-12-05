@@ -41,10 +41,12 @@ namespace Roshetta.PL
             // Authentication & User Management (Malak)
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IProfileService, ProfileService>();
-                    // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
-        builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-        builder.Services.AddScoped<ICartService, CartService>();
-        builder.Services.AddScoped<IOrderService, OrderService>();
+            builder.Services.AddScoped<IAddressService, AddressService>();
+            builder.Services.AddScoped<IConsentService, ConsentService>();
+            // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<IOrderService, OrderService>();
 
             builder.Services
           .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Roshetta</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <div class="auth-page">
+
+        <!-- Left: brand panel -->
+        <div class="auth-brand">
+            <img src="~/images/roshetta-logo.png" class="auth-logo-img" alt="Roshetta logo"
+                 onerror="this.style.display='none'" />
+            <h2 class="auth-logo-text">Roshetta</h2>
+            <p class="auth-tagline">Your Pharmacy, Just a <span class="tap">Tap</span> Away.</p>
+        </div>
+
+        <!-- Right: form panel -->
+        <div class="auth-form-side">
+            <div class="auth-form-box">
+                @RenderBody()
+            </div>
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

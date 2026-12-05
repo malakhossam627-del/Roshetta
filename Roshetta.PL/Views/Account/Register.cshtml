@@ -1,0 +1,48 @@
+@model Roshetta.BLL.DTOs.RegisterDto
+@{
+    ViewData["Title"] = "Create account";
+    Layout = "_AuthLayout";
+}
+
+<h1 class="auth-title">Create Account</h1>
+<p class="auth-subtitle">Join Roshetta in a few seconds</p>
+
+<form asp-action="Register" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <input asp-for="FullName" class="auth-input" placeholder="Full Name" autocomplete="name" />
+        <span asp-validation-for="FullName" class="auth-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <input asp-for="Email" class="auth-input" placeholder="Email Address" autocomplete="email" />
+        <span asp-validation-for="Email" class="auth-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <input asp-for="Phone" class="auth-input" placeholder="Phone Number (optional)" autocomplete="tel" />
+        <span asp-validation-for="Phone" class="auth-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <input asp-for="Password" class="auth-input" placeholder="Password" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="auth-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <input asp-for="ConfirmPassword" class="auth-input" placeholder="Confirm Password" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="auth-error"></span>
+    </div>
+
+    <button type="submit" class="auth-btn">Sign Up</button>
+</form>
+
+<p class="auth-switch">
+    Already have an account?
+    <a asp-action="Login">Log In</a>
+</p>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

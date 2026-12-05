@@ -1,0 +1,86 @@
+@model InventoryItemDto
+@{
+    ViewData["Title"] = "Edit stock and price";
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none" style="color: var(--primary-blue);">Inventory</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.ProductName</li>
+        </ol>
+    </nav>
+    <h1 class="ph-page-title mb-4">Edit stock and price</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="rosetta-card">
+                <div class="rosetta-card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <div class="ph-cell-title fs-5">@Model.ProductName</div>
+                            <div class="ph-cell-sub">@Model.ProductNameAr</div>
+                        </div>
+                        <span class="@(Model.IsRx ? "badge-rx" : "badge-otc")">@(Model.IsRx ? "Rx" : "OTC")</span>
+                    </div>
+                    <div class="ph-detail-label">Strength and form</div>
+                    <div class="ph-detail-value">@Model.Strength @Model.DosageForm</div>
+                    <div class="ph-detail-label">Pack size</div>
+                    <div class="ph-detail-value">@Model.PackSize</div>
+                    <div class="ph-detail-label">SKU</div>
+                    <div class="ph-detail-value">@Model.SKU</div>
+                    <div class="ph-detail-label">Current stock</div>
+                    <div class="ph-detail-value">
+                        <span class="rosetta-badge @(Model.StockLevel == "Out" ? "stock-badge-out" : Model.StockLevel == "Low" ? "stock-badge-low" : "stock-badge-in")">
+                            @(Model.StockLevel == "Out" ? "Out of stock" : Model.StockQuantity + " units")
+                        </span>
+                    </div>
+                    <div class="ph-detail-label">Last updated</div>
+                    <div class="ph-detail-value mb-0">@Model.UpdatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="rosetta-card mb-4">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Stock quantity</h2></div>
+                <div class="rosetta-card-body">
+                    <form method="post" asp-action="UpdateStock" class="row g-3 align-items-end">
+                        <input type="hidden" name="InventoryId" value="@Model.InventoryId" />
+                        <div class="col-sm-6">
+                            <label for="stockQty" class="form-label-rosetta">Units in stock</label>
+                            <input id="stockQty" name="StockQuantity" type="number" min="0" max="100000" step="1" required
+                                   value="@Model.StockQuantity" class="form-control form-control-rosetta w-100" />
+                        </div>
+                        <div class="col-sm-6">
+                            <button type="submit" class="btn-rosetta-primary"><i class="bi bi-check2"></i> Save stock</button>
+                        </div>
+                    </form>
+                    <p class="ph-cell-sub mt-3 mb-0">Products at 20 units or fewer are shown as low stock on the dashboard.</p>
+                </div>
+            </div>
+
+            <div class="rosetta-card">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Price</h2></div>
+                <div class="rosetta-card-body">
+                    <form method="post" asp-action="UpdatePrice" class="row g-3 align-items-end">
+                        <input type="hidden" name="InventoryId" value="@Model.InventoryId" />
+                        <div class="col-sm-6">
+                            <label for="unitPrice" class="form-label-rosetta">Unit price (EGP)</label>
+                            <input id="unitPrice" name="UnitPrice" type="number" min="0.01" max="100000" step="0.01" required
+                                   value="@Model.UnitPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                   class="form-control form-control-rosetta w-100" />
+                        </div>
+                        <div class="col-sm-6">
+                            <button type="submit" class="btn-rosetta-primary"><i class="bi bi-check2"></i> Save price</button>
+                        </div>
+                    </form>
+                    <p class="ph-cell-sub mt-3 mb-0">Existing orders keep the price they were placed at.</p>
+                </div>
+            </div>
+
+            <div class="mt-4"><a asp-action="Index" class="btn-rosetta-outline"><i class="bi bi-arrow-left"></i> Back to inventory</a></div>
+        </div>
+    </div>
+</div>

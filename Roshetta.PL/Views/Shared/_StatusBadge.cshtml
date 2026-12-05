@@ -1,0 +1,18 @@
+@model string
+@{
+    var cls = Model switch
+    {
+        "Placed" => "badge-status-placed",
+        "Pharmacist Review" => "badge-status-review",
+        "Confirmed" => "badge-status-confirmed",
+        "Packed" => "badge-status-packed",
+        "Out for delivery" => "badge-status-delivery",
+        "Delivered" => "badge-status-delivered",
+        "Cancelled" => "badge-status-cancelled",
+        "Rejected" => "badge-status-rejected",
+        "Pending" => "badge-status-pending",
+        "Approved" => "badge-status-approved",
+        _ => "badge-status-placed"
+    };
+}
+<span class="rosetta-badge @cls">@Model</span>

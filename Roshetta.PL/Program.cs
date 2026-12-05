@@ -3,6 +3,9 @@ using Rosetta.DAL.Data.Contexts;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Roshetta.BLL.Services.Implementations;
 using Roshetta.BLL.Services.Interfaces;
+using Roshetta.BLL.Services.DataSeeder;
+using Roshetta.PL.Services;
+
 
 namespace Roshetta.PL
 {
@@ -38,6 +41,10 @@ namespace Roshetta.PL
             // Authentication & User Management (Malak)
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IProfileService, ProfileService>();
+                    // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+        builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+        builder.Services.AddScoped<ICartService, CartService>();
+        builder.Services.AddScoped<IOrderService, OrderService>();
 
             builder.Services
           .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -51,6 +58,13 @@ namespace Roshetta.PL
           });
 
 
+            // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
+            builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
+            builder.Services.AddScoped<IPharmacyDashboardService, PharmacyDashboardService>();
+            builder.Services.AddScoped<IInventoryService, InventoryService>();
+            builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
+            builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
+
             var app = builder.Build();
 
             // Initialize Database Schema & Seed Demonstration Data
@@ -59,6 +73,8 @@ namespace Roshetta.PL
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
+                DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {

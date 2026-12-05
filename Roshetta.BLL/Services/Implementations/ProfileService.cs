@@ -22,7 +22,8 @@ namespace Roshetta.BLL.Services.Implementations
                 FullName = u.FullName,
                 Email = u.Email,
                 Phone = u.Phone,
-                CreatedAt = u.CreatedAt
+                CreatedAt = u.CreatedAt,
+                IsActive = u.IsActive,
             };
         }
 

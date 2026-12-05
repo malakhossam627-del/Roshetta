@@ -2,37 +2,88 @@
 @{
     ViewData["Title"] = "My Profile";
     var img = ViewBag.ImageUrl as string;
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "?" : Model.FullName.Trim().Substring(0, 1).ToUpper();
 }
 <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
 
-<div class="pf-page">
-    <div class="pf-card">
-        @if (TempData["Success"] != null)
-        {
-            <div class="pf-alert">@TempData["Success"]</div>
-        }
+<div class="pr-page">
+    <h1 class="pr-title">My Profile</h1>
+    <p class="pr-subtitle">Manage your personal information and account settings</p>
 
-        <div class="pf-avatar">
-            @if (!string.IsNullOrEmpty(img))
-            {
-                <img src="@img" alt="Profile photo" />
-            }
-            else
-            {
-                <span>@Model.FullName.Substring(0, 1).ToUpper()</span>
-            }
+    <!-- Hero card -->
+    <section class="pr-card pr-hero">
+        <div class="pr-avatar-wrap">
+            <div class="pr-avatar">
+                @if (!string.IsNullOrEmpty(img))
+                {
+                    <img src="@img" alt="Profile photo" />
+                }
+                else
+                {
+                    <span>@initial</span>
+                }
+            </div>
+            <a asp-action="Edit" class="pr-camera" title="Change photo"><i class="bi bi-camera-fill"></i></a>
         </div>
 
-        <h1 class="pf-name">@Model.FullName</h1>
-        <p class="pf-email">@Model.Email</p>
-
-        <div class="pf-info">
-            <div class="pf-row"><span>Full name</span><strong>@Model.FullName</strong></div>
-            <div class="pf-row"><span>Email</span><strong>@Model.Email</strong></div>
-            <div class="pf-row"><span>Phone</span><strong>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not added" : Model.Phone)</strong></div>
-            <div class="pf-row"><span>Member since</span><strong>@Model.CreatedAt.ToString("MMM dd, yyyy")</strong></div>
+        <div class="pr-hero-info">
+            <h2 class="pr-name">@Model.FullName</h2>
+            <div class="pr-meta"><i class="bi bi-envelope"></i> @Model.Email</div>
+            <div class="pr-meta"><i class="bi bi-calendar3"></i> Joined on @Model.CreatedAt.ToString("MMM dd, yyyy")</div>
         </div>
 
-        <a asp-action="Edit" class="pf-btn">Edit Profile</a>
+        <a asp-action="Edit" class="pr-edit-btn"><i class="bi bi-pencil"></i> Edit Profile</a>
+    </section>
+
+    <div class="pr-grid">
+        <!-- Personal information -->
+        <section class="pr-card">
+            <div class="pr-card-head">
+                <span class="pr-icon"><i class="bi bi-person-fill"></i></span>
+                <h3>Personal Information</h3>
+            </div>
+            <div class="pr-row"><span class="pr-label">Full Name</span><span class="pr-value">@Model.FullName</span></div>
+            <div class="pr-row"><span class="pr-label">Email Address</span><span class="pr-value">@Model.Email</span></div>
+            <div class="pr-row"><span class="pr-label">Phone Number</span><span class="pr-value">@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not added" : Model.Phone)</span></div>
+        </section>
+
+        <!-- Account & security (UI only except status) -->
+        <section class="pr-card">
+            <div class="pr-card-head">
+                <span class="pr-icon"><i class="bi bi-shield-lock-fill"></i></span>
+                <h3>Account &amp; Security</h3>
+            </div>
+            <div class="pr-row"><span class="pr-label-wide">Password</span><i class="bi bi-chevron-right pr-chevron"></i></div>
+            <div class="pr-row"><span class="pr-label-wide">Two-Factor Authentication</span><span class="pr-toggle on"></span></div>
+            <div class="pr-row">
+                <span class="pr-label-wide">Account Status</span>
+                @if (Model.IsActive)
+                {
+                    <span class="pr-badge">Active</span>
+                }
+                else
+                {
+                    <span class="pr-badge pr-badge-off">Inactive</span>
+                }
+            </div>
+        </section>
     </div>
+
+    <!-- Preferences (UI only) -->
+    <section class="pr-card">
+        <div class="pr-card-head">
+            <span class="pr-icon"><i class="bi bi-bell-fill"></i></span>
+            <h3>Preferences</h3>
+        </div>
+        <div class="pr-row">
+            <span class="pr-label pr-label-sm">Notifications</span>
+            <span class="pr-desc">Get notified about your orders and reminders</span>
+            <span class="pr-toggle on"></span>
+        </div>
+        <div class="pr-row">
+            <span class="pr-label pr-label-sm">Email Updates</span>
+            <span class="pr-desc">Receive health tips and offers</span>
+            <span class="pr-toggle on"></span>
+        </div>
+    </section>
 </div>

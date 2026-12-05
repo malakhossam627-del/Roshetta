@@ -80,8 +80,7 @@ namespace Roshetta.PL.Controllers
 
             if (image != null && image.Length > 0)
                 await SaveImageAsync(id, image);
-
-            TempData["Success"] = "Profile updated successfully.";
+            TempData["SuccessMessage"] = "Profile updated successfully.";
             return RedirectToAction(nameof(Index));
         }
 

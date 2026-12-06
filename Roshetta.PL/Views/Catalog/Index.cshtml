@@ -1,0 +1,63 @@
+@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
+
+@{
+    ViewData["Title"] = "Medicine Catalogue";
+}
+
+<div class="container my-4">
+    <h2 class="mb-4">Medicine Catalogue</h2>
+
+    <form asp-action="Search" method="get" class="mb-4 d-flex gap-2">
+        <input type="text" name="term" class="form-control" placeholder="Search by medicine or brand name..." />
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No medicines found.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@item.NameEn</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">@item.NameAr</h6>
+
+                            @if (!string.IsNullOrEmpty(item.BrandNameEn))
+                            {
+                                <p class="mb-1"><strong>Brand:</strong> @item.BrandNameEn</p>
+                            }
+                            <p class="mb-1">
+                                @item.Strength @item.DosageForm
+                                @if (!string.IsNullOrEmpty(item.PackSize))
+                                {
+                                    <span>- @item.PackSize</span>
+                                }
+                            </p>
+
+                            <p class="fw-bold mb-2">
+                                @(item.MinPrice.HasValue ? $"From {item.MinPrice:0.00} EGP" : "Price not available")
+                            </p>
+
+                            @if (item.InStock)
+                            {
+                                <span class="badge bg-success">In Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Out of Stock</span>
+                            }
+                        </div>
+                        <div class="card-footer bg-transparent border-0">
+                            <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-outline-primary btn-sm">Details</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

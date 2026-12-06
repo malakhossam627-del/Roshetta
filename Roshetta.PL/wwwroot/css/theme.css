@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Grand+Hotel&display=swap');
+
+:root {
+    /* TODO: استبدليها بالـ Hex الحقيقي من Figma */
+    --rs-navy: #1a3270;
+    --rs-green: #6dbe7a;
+    --rs-mint: #e8f7f0;
+    --rs-white: #ffffff;
+    --rs-danger: #e05a5a;
+    --rs-text-muted: #7a869a;
+
+    --rs-font-main: 'Figtree', sans-serif;
+    --rs-font-logo: 'Grand Hotel', cursive;
+    --rs-radius: 14px;
+}
+
+body {
+    font-family: var(--rs-font-main);
+    background: linear-gradient(135deg, var(--rs-mint), var(--rs-white));
+}
+
+.rs-logo { font-family: var(--rs-font-logo); }
+
+.rs-title { color: var(--rs-navy); font-weight: 700; }
+
+.rs-card {
+    background: var(--rs-white);
+    border-radius: var(--rs-radius);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .1);
+    padding: 1rem;
+    height: 100%;
+}
+
+.rs-btn-green {
+    background: var(--rs-green);
+    color: var(--rs-white);
+    border: 0;
+    border-radius: 8px;
+    width: 100%;
+    padding: .5rem;
+    font-weight: 600;
+}
+
+.rs-pill {
+    border: 1px solid var(--rs-navy);
+    color: var(--rs-navy);
+    border-radius: 999px;
+    padding: .15rem .8rem;
+    font-size: .8rem;
+}
+.rs-pill.active { background: var(--rs-navy); color: var(--rs-white); }

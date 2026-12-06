@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
-
+using Roshetta.BLL.Services;
+using Rosetta.DAL.Data.Seed;
 namespace Roshetta.PL
 {
     public class Program
@@ -30,7 +31,8 @@ namespace Roshetta.PL
                     options.UseInMemoryDatabase("RoshettaDB");
                 }
             });
-
+            
+            builder.Services.AddScoped<ICatalogService, CatalogService>();
             // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
 
             var app = builder.Build();
@@ -41,6 +43,7 @@ namespace Roshetta.PL
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
+                CatalogSeeder.Seed(dbContext);
             }
             catch (Exception ex)
             {

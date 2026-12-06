@@ -1,0 +1,26 @@
+@model Roshetta.BLL.ViewModels.Medication.TodayVm
+@{ ViewData["Title"] = "My Medication Plan"; }
+<link rel="stylesheet" href="~/css/medication.css" asp-append-version="true" />
+<div class="rm">
+  <div class="rm-head"><h1>My Medication Plan</h1><a class="rm-btn" asp-controller="MedicationPlans" asp-action="Create">+ Add Medication</a></div>
+  <nav class="rm-tabs" aria-label="Days">
+    @for (int i = 0; i < 5; i++) { var d = DateTime.Today.AddDays(i);
+      <a class="rm-tab @(Model.Date.Date == d ? "active" : "")" asp-action="Today" asp-route-date="@d.ToString("yyyy-MM-dd")">@(i == 0 ? "Today" : d.ToString("ddd dd MMM"))</a> }
+    <a class="rm-tab" asp-action="History">History</a>
+  </nav>
+  <div class="rm-card">
+  @if (!Model.Events.Any()) { <p class="rm-empty">No doses scheduled for this day.</p> }
+  @foreach (var e in Model.Events) { var st = e.Status.ToLower();
+    <div class="rm-row">
+      <div><div class="rm-name">@e.MedicineName</div><div class="rm-sub">@e.ScheduledAt.ToString("hh:mm tt") · @e.DoseText</div></div>
+      <span class="rm-pill @st">@(e.Status == "Pending" ? "Not taken yet" : e.Status)</span>
+      @if (e.Status == "Pending" || e.Status == "Snoozed") {
+      <div class="rm-actions">
+        <form asp-action="MarkTaken" asp-route-id="@e.Id" method="post"><button class="rm-btn ok">Taken</button></form>
+        <form asp-action="Snooze" asp-route-id="@e.Id" method="post"><button class="rm-btn ghost">Snooze 10 min</button></form>
+        <form asp-action="Skip" asp-route-id="@e.Id" method="post"><button class="rm-btn bad">Skip</button></form>
+      </div> }
+    </div>
+  }
+  </div>
+</div>

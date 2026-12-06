@@ -1,0 +1,21 @@
+@model Roshetta.BLL.ViewModels.Medication.PlanFormVm
+<input type="hidden" asp-for="Id" />
+<label class="rm-label" asp-for="MedicineName">Medicine (choose from the catalogue)</label>
+<input class="rm-in" asp-for="MedicineName" list="rm-medicines" autocomplete="off" /><span class="rm-err" asp-validation-for="MedicineName"></span>
+<datalist id="rm-medicines">
+  @foreach (var m in Model.MedicineOptions ?? new List<string>()) { <option value="@m"></option> }
+</datalist>
+<label class="rm-label" asp-for="DoseAmount">Dose amount (for example, 1 or 500)</label>
+<input class="rm-in" asp-for="DoseAmount" type="number" step="any" min="0" />
+<label class="rm-label" asp-for="DoseUnit">Unit (tablet, capsule, mg, ml)</label>
+<input class="rm-in" asp-for="DoseUnit" />
+<label class="rm-label" asp-for="StartDate">Start date</label>
+<input class="rm-in" asp-for="StartDate" type="date" /><span class="rm-err" asp-validation-for="StartDate"></span>
+<label class="rm-label" asp-for="EndDate">End date (optional)</label>
+<input class="rm-in" asp-for="EndDate" type="date" />
+<label class="rm-label" asp-for="Instructions">Instructions (for example, after lunch)</label>
+<textarea class="rm-in" asp-for="Instructions" rows="3"></textarea>
+<label class="rm-label" asp-for="SupplyRemaining">Supply you have now (number of units, optional)</label>
+<input class="rm-in" asp-for="SupplyRemaining" type="number" step="any" min="0" />
+<label class="rm-label" asp-for="RefillThreshold">Remind me to refill when supply reaches (optional)</label>
+<input class="rm-in" asp-for="RefillThreshold" type="number" step="any" min="0" />

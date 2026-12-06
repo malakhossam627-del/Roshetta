@@ -1,0 +1,6 @@
+@model Roshetta.BLL.ViewModels.Medication.ScheduleFormVm
+<input type="hidden" asp-for="Id" /><input type="hidden" asp-for="PlanId" />
+<label class="rm-label" asp-for="TimeOfDay">Time</label>
+<input class="rm-in" asp-for="TimeOfDay" type="time" /><span class="rm-err" asp-validation-for="TimeOfDay"></span>
+<label class="rm-label" asp-for="Days">Days</label>
+<select class="rm-in" asp-for="Days"><option>Every day</option><option>Weekdays</option><option>Weekends</option><option>Mon, Wed, Fri</option></select>

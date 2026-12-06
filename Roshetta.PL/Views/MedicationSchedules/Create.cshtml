@@ -1,0 +1,12 @@
+@model Roshetta.BLL.ViewModels.Medication.ScheduleFormVm
+@{ ViewData["Title"] = "Add Dose Time"; }
+<link rel="stylesheet" href="~/css/medication.css" asp-append-version="true" />
+<div class="rm">
+  <div class="rm-head"><h1>Add Dose Time</h1></div>
+  <form class="rm-card" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="rm-err"></div>
+    <partial name="~/Views/MedicationSchedules/_ScheduleForm.cshtml" model="Model" />
+    <div class="rm-actions" style="margin-top:1.25rem"><button class="rm-btn" type="submit">Save dose time</button><a class="rm-btn ghost" asp-controller="MedicationPlans" asp-action="Details" asp-route-id="@Model.PlanId">Cancel</a></div>
+  </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

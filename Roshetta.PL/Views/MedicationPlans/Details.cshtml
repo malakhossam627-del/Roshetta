@@ -1,0 +1,25 @@
+@model Roshetta.BLL.ViewModels.Medication.PlanDetailsVm
+@{ ViewData["Title"] = Model.Plan.MedicineName; }
+<link rel="stylesheet" href="~/css/medication.css" asp-append-version="true" />
+<div class="rm">
+  <div class="rm-head"><h1>@Model.Plan.MedicineName</h1>
+    <div class="rm-actions"><a class="rm-btn ghost" asp-action="Edit" asp-route-id="@Model.Plan.Id">Edit</a><a class="rm-btn ghost" asp-action="Index">Back to plans</a></div></div>
+  <div class="rm-card">
+    <span class="rm-pill @(Model.Plan.IsActive ? "taken" : "off")">@(Model.Plan.IsActive ? "Active" : "Inactive")</span>
+    <p class="rm-sub" style="margin-top:.75rem">Dosage: @Model.Plan.Dosage<br />From @Model.Plan.StartDate.ToString("dd MMM yyyy")@(Model.Plan.EndDate.HasValue ? " to " + Model.Plan.EndDate.Value.ToString("dd MMM yyyy") : "")</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Instructions)) { <p>@Model.Instructions</p> }
+  </div>
+  <div class="rm-head"><h1 style="font-size:1.25rem">Dose times</h1><a class="rm-btn" asp-controller="MedicationSchedules" asp-action="Create" asp-route-planId="@Model.Plan.Id">+ Add dose time</a></div>
+  <div class="rm-card">
+  @if (!Model.Schedules.Any()) { <p class="rm-empty">No dose times yet. Add one so Roshetta can remind you.</p> }
+  @foreach (var s in Model.Schedules) {
+    <div class="rm-row">
+      <div><div class="rm-name">@DateTime.Today.Add(s.TimeOfDay).ToString("hh:mm tt")</div><div class="rm-sub">@s.DoseAmount · @s.Days</div></div>
+      <div class="rm-actions">
+        <a class="rm-btn ghost" asp-controller="MedicationSchedules" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+        <form asp-controller="MedicationSchedules" asp-action="Delete" asp-route-id="@s.Id" method="post"><button class="rm-btn bad" onclick="return confirm('Delete this dose time?')">Delete</button></form>
+      </div>
+    </div>
+  }
+  </div>
+</div>

@@ -13,6 +13,7 @@ namespace Rosetta.DAL.Entites.Core
         public int UserId { get; set; }
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string PasswordHash { get; set; } = string.Empty;
         public string? Phone { get; set; }
         public string? PreferredLanguage { get; set; }
         public string? TimeZone { get; set; }
@@ -40,6 +41,7 @@ namespace Rosetta.DAL.Entites.Core
         public virtual ICollection<Conversation.SafetyFlag> SafetyFlagsAsReviewer { get; set; } = new HashSet<Conversation.SafetyFlag>();
         public virtual ICollection<Conversation.MessageFeedback> MessageFeedbacks { get; set; } = new HashSet<Conversation.MessageFeedback>();
         public virtual ICollection<Notification.Notification> Notifications { get; set; } = new HashSet<Notification.Notification>();
+        
     }
 }
 

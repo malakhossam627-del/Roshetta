@@ -1,0 +1,136 @@
+@model PharmacyDashboardDto
+@{
+    ViewData["Title"] = "Pharmacy Dashboard";
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="ph-page-title">Pharmacy Dashboard</h1>
+            <p class="ph-page-sub">@Model.PharmacyName</p>
+        </div>
+        <div class="text-end">
+            <div class="ph-detail-label mb-0">Revenue today (cash on delivery)</div>
+            <div class="fs-4 fw-bold" style="color: var(--dark-navy);">@Model.RevenueToday.ToString("N2") EGP</div>
+        </div>
+    </div>
+
+    <partial name="_PharmacyNav" />
+
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <a asp-controller="PharmacistOrders" asp-action="Index" class="ph-kpi-link">
+                <div class="stat-card-mockup">
+                    <div class="stat-circle-icon" style="background: var(--primary-blue-subtle); color: var(--primary-blue);"><i class="bi bi-receipt"></i></div>
+                    <div class="stat-val-mockup">@Model.OrdersToday</div>
+                    <p class="stat-label-mockup">Orders today</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a asp-controller="PharmacistOrders" asp-action="Index" asp-route-filter="Review" class="ph-kpi-link">
+                <div class="stat-card-mockup">
+                    <div class="stat-circle-icon" style="background: #fef3c7; color: #d97706;"><i class="bi bi-clipboard2-pulse"></i></div>
+                    <div class="stat-val-mockup">@Model.PendingRxReviews</div>
+                    <p class="stat-label-mockup">Prescriptions to review</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a asp-controller="Inventory" asp-action="Index" asp-route-filter="Low" class="ph-kpi-link">
+                <div class="stat-card-mockup">
+                    <div class="stat-circle-icon" style="background: var(--soft-red); color: var(--critical-red);"><i class="bi bi-exclamation-triangle"></i></div>
+                    <div class="stat-val-mockup">@(Model.LowStockCount + Model.OutOfStockCount)</div>
+                    <p class="stat-label-mockup">Low or out of stock</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a asp-controller="MedicineReview" asp-action="Index" class="ph-kpi-link">
+                <div class="stat-card-mockup">
+                    <div class="stat-circle-icon" style="background: var(--soft-green); color: #15803d;"><i class="bi bi-clipboard2-check"></i></div>
+                    <div class="stat-val-mockup">@Model.PendingMedicineReviews</div>
+                    <p class="stat-label-mockup">Medicine texts to review</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="rosetta-card">
+                <div class="rosetta-card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Recent orders</h2>
+                    <a asp-controller="PharmacistOrders" asp-action="Index" class="medications-view-all">View all</a>
+                </div>
+                @if (!Model.RecentOrders.Any())
+                {
+                    <div class="rosetta-card-body text-secondary">No orders yet. New orders will show up here.</div>
+                }
+                else
+                {
+                    <div class="ph-table-wrap">
+                        <table class="ph-table">
+                            <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="text-end">Total</th><th></th></tr></thead>
+                            <tbody>
+                            @foreach (var o in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="ph-cell-title">@o.OrderNumber</div>
+                                        <div class="ph-cell-sub">@o.CreatedAt.ToString("dd MMM, HH:mm") &bull; @o.ItemCount item(s)</div>
+                                    </td>
+                                    <td>@o.CustomerName</td>
+                                    <td><partial name="_StatusBadge" model="o.Status" /></td>
+                                    <td class="text-end fw-bold">@o.TotalAmount.ToString("N2") EGP</td>
+                                    <td class="text-end">
+                                        @if (o.RequiresRxReview)
+                                        {
+                                            <a asp-controller="PharmacistOrders" asp-action="Review" asp-route-id="@o.OrderId" class="btn-rosetta-primary py-1 px-3">Review</a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="PharmacistOrders" asp-action="Details" asp-route-id="@o.OrderId" class="btn-rosetta-outline py-1 px-3">View</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="rosetta-card">
+                <div class="rosetta-card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Stock alerts</h2>
+                    <a asp-controller="Inventory" asp-action="Index" asp-route-filter="Low" class="medications-view-all">Manage</a>
+                </div>
+                <div class="rosetta-card-body py-2">
+                    @if (!Model.LowStockItems.Any())
+                    {
+                        <p class="text-secondary my-3">All products are well stocked.</p>
+                    }
+                    @foreach (var item in Model.LowStockItems)
+                    {
+                        <div class="ph-alert-item">
+                            <div>
+                                <div class="ph-cell-title">@item.ProductName</div>
+                                <div class="ph-cell-sub">@item.PackSize</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="rosetta-badge @(item.StockLevel == "Out" ? "stock-badge-out" : "stock-badge-low")">
+                                    @(item.StockLevel == "Out" ? "Out of stock" : item.StockQuantity + " left")
+                                </span>
+                                <div><a asp-controller="Inventory" asp-action="EditStock" asp-route-id="@item.InventoryId" class="small" style="color: var(--primary-blue);">Restock</a></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

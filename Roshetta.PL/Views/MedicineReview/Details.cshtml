@@ -1,0 +1,86 @@
+@model MedicineReviewDetailsDto
+@{
+    ViewData["Title"] = "Review " + Model.NameEn;
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none" style="color: var(--primary-blue);">Medicine review</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.NameEn</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+        <h1 class="ph-page-title">@Model.NameEn</h1>
+        <partial name="_StatusBadge" model="Model.ContentStatus" />
+        <span class="@(string.Equals(Model.PrescriptionType, "Rx", StringComparison.OrdinalIgnoreCase) ? "badge-rx" : "badge-otc")">@(Model.PrescriptionType ?? "OTC")</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="rosetta-card">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Content to verify</h2></div>
+                <div class="rosetta-card-body">
+                    <div class="ph-detail-label">Arabic name</div>
+                    <div class="ph-detail-value" dir="rtl" style="text-align: left;">@Model.NameAr</div>
+
+                    <div class="ph-detail-label">Intended use</div>
+                    <div class="ph-detail-value">@(Model.IntendedUse ?? "Not provided")</div>
+
+                    <div class="ph-detail-label">Side effects</div>
+                    <div class="ph-detail-value">@(Model.SideEffects ?? "Not provided")</div>
+
+                    <div class="ph-detail-label">Warnings</div>
+                    <div class="ph-detail-value">@(Model.Warnings ?? "Not provided")</div>
+
+                    <div class="ph-detail-label">Active ingredients</div>
+                    <div class="ph-detail-value">@(Model.Ingredients.Any() ? string.Join(", ", Model.Ingredients) : "Not linked yet")</div>
+
+                    <div class="ph-detail-label">Products using this text</div>
+                    <div class="ph-detail-value mb-0">@(Model.Products.Any() ? string.Join(", ", Model.Products) : "No products yet")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="rosetta-card mb-4">
+                <div class="rosetta-card-header"><h2 class="h5 mb-0">Review record</h2></div>
+                <div class="rosetta-card-body">
+                    <div class="ph-detail-label">Version</div>
+                    <div class="ph-detail-value">@(Model.ContentVersion ?? "Not versioned yet")</div>
+                    <div class="ph-detail-label">Reviewed by</div>
+                    <div class="ph-detail-value">@(Model.ReviewedBy ?? "Not reviewed")</div>
+                    <div class="ph-detail-label">Reviewed on</div>
+                    <div class="ph-detail-value mb-0">@(Model.ReviewedAt?.ToString("dd MMM yyyy, HH:mm") ?? "-")</div>
+                </div>
+            </div>
+
+            @if (Model.ContentStatus != "Approved")
+            {
+                <div class="rosetta-card mb-4">
+                    <div class="rosetta-card-body">
+                        <form method="post" asp-action="Approve" asp-route-id="@Model.MedicineId">
+                            <button type="submit" class="btn-rosetta-success w-100 justify-content-center"><i class="bi bi-check-circle"></i> Approve content</button>
+                        </form>
+                    </div>
+                </div>
+            }
+            @if (Model.ContentStatus != "Rejected")
+            {
+                <div class="rosetta-card">
+                    <div class="rosetta-card-header"><h2 class="h5 mb-0">Reject</h2></div>
+                    <div class="rosetta-card-body">
+                        <form method="post" asp-action="Reject" asp-route-id="@Model.MedicineId">
+                            <label for="reason" class="form-label-rosetta">Reason (optional)</label>
+                            <textarea id="reason" name="reason" rows="3" maxlength="500" class="form-control form-control-rosetta mb-3"
+                                      placeholder="What needs to be corrected?"></textarea>
+                            <button type="submit" class="btn-rosetta-danger w-100"><i class="bi bi-x-circle"></i> Reject content</button>
+                        </form>
+                    </div>
+                </div>
+            }
+            <div class="mt-4"><a asp-action="Index" class="btn-rosetta-outline"><i class="bi bi-arrow-left"></i> Back to list</a></div>
+        </div>
+    </div>
+</div>

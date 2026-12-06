@@ -1,5 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Roshetta.BLL.Services.Implementations;
+using Roshetta.BLL.Services.Interfaces;
+using Roshetta.BLL.Services.DataSeeder;
+using Roshetta.PL.Services;
+
 
 namespace Roshetta.PL
 {
@@ -32,6 +38,34 @@ namespace Roshetta.PL
             });
 
             // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            // Authentication & User Management (Malak)
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IProfileService, ProfileService>();
+            builder.Services.AddScoped<IAddressService, AddressService>();
+            builder.Services.AddScoped<IConsentService, ConsentService>();
+            // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<IOrderService, OrderService>();
+
+            builder.Services
+          .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+         .AddCookie(options =>
+          {
+              options.LoginPath = "/Account/Login";
+              options.LogoutPath = "/Account/Logout";
+              options.AccessDeniedPath = "/Account/Login";
+              options.ExpireTimeSpan = TimeSpan.FromDays(14);
+              options.SlidingExpiration = true;
+          });
+
+
+            // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
+            builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
+            builder.Services.AddScoped<IPharmacyDashboardService, PharmacyDashboardService>();
+            builder.Services.AddScoped<IInventoryService, InventoryService>();
+            builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
+            builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
 
             var app = builder.Build();
 
@@ -41,6 +75,8 @@ namespace Roshetta.PL
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
+                DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
@@ -56,7 +92,7 @@ namespace Roshetta.PL
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

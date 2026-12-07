@@ -46,17 +46,46 @@ namespace Roshetta.BLL.Services
                 .FirstOrDefaultAsync(x => x.ProductId == productId);
         }
 
+        public async Task<CatalogDetailsViewModel?> GetDetailsAsync(int productId)
+        {
+            return await _context.Set<Rosetta.DAL.Entites.Catalog.Product>()
+                .AsNoTracking()
+                .Where(p => p.IsActive && p.ProductId == productId)
+                .Select(p => new CatalogDetailsViewModel
+                {
+                    ProductId = p.ProductId,
+                    MedicineId = p.MedicineId,
+                    NameEn = p.Medicine.NameEn,
+                    NameAr = p.Medicine.NameAr,
+                    BrandNameEn = p.BrandNameEn,
+                    BrandNameAr = p.BrandNameAr,
+                    Strength = p.Strength,
+                    DosageForm = p.DosageForm,
+                    PackSize = p.PackSize,
+                    SKU = p.SKU,
+                    IntendedUse = p.Medicine.IntendedUse,
+                    SideEffects = p.Medicine.SideEffects,
+                    Warnings = p.Medicine.Warnings,
+                    PrescriptionType = p.Medicine.PrescriptionType,
+                    MinPrice = p.Inventories.Any()
+                        ? p.Inventories.Min(i => i.UnitPrice)
+                        : (decimal?)null,
+                    InStock = p.Inventories.Any(i => i.StockQuantity > 0)
+                })
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<List<CatalogItemViewModel>> SearchAsync(string term)
         {
             if (string.IsNullOrWhiteSpace(term))
                 return await GetAllAsync();
 
-            term = term.Trim();
+            var t = term.Trim().ToLower();
 
             return await BaseQuery()
-                .Where(x => x.NameEn.Contains(term)
-                         || x.NameAr.Contains(term)
-                         || (x.BrandNameEn != null && x.BrandNameEn.Contains(term)))
+                .Where(x => x.NameEn.ToLower().Contains(t)
+                         || x.NameAr.Contains(t)
+                         || (x.BrandNameEn != null && x.BrandNameEn.ToLower().Contains(t)))
                 .ToListAsync();
         }
     }

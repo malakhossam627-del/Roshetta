@@ -1,0 +1,51 @@
+@model Roshetta.BLL.ViewModels.CatalogDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.NameEn;
+}
+
+<div class="container my-4">
+    <a asp-action="Index" class="btn-rosetta-success mb-3">Back to catalogue</a>
+
+    <div class="rosetta-card p-4 mb-3">
+        <h2 class="rs-title mb-1">@Model.NameEn</h2>
+        <h5 class="text-muted mb-3">@Model.NameAr</h5>
+
+        @if (!string.IsNullOrEmpty(Model.BrandNameEn))
+        {
+            <p class="mb-1"><strong>Brand:</strong> @Model.BrandNameEn @(string.IsNullOrEmpty(Model.BrandNameAr) ? "" : $"({Model.BrandNameAr})")</p>
+        }
+        <p class="mb-1"><strong>Form:</strong> @Model.Strength @Model.DosageForm - @Model.PackSize</p>
+        @if (!string.IsNullOrEmpty(Model.SKU))
+        {
+            <p class="mb-1"><strong>SKU:</strong> @Model.SKU</p>
+        }
+        <p class="fw-bold my-2">
+            @(Model.MinPrice.HasValue ? $"From {Model.MinPrice:0.00} EGP" : "Price not available")
+        </p>
+        <span class="rosetta-badge @(Model.InStock ? "badge-status-delivered" : "badge-status-cancelled")">
+            @(Model.InStock ? "In Stock" : "Out of Stock")
+        </span>
+        @if (!string.IsNullOrEmpty(Model.PrescriptionType))
+        {
+            <span class="@(Model.PrescriptionType == "Rx" ? "badge-rx" : "badge-otc")">
+                @(Model.PrescriptionType == "Rx" ? "Rx" : "OTC")
+            </span>
+        }
+    </div>
+
+    <div class="rosetta-card p-4 mb-3">
+        <h5>Intended use</h5>
+        <p class="mb-0">@(string.IsNullOrEmpty(Model.IntendedUse) ? "Not available." : Model.IntendedUse)</p>
+    </div>
+
+    <div class="rosetta-card p-4 mb-3">
+        <h5>Side effects</h5>
+        <p class="mb-0">@(string.IsNullOrEmpty(Model.SideEffects) ? "Not available." : Model.SideEffects)</p>
+    </div>
+
+    <div class="rosetta-card p-4 mb-3">
+        <h5>Warnings</h5>
+        <p class="mb-0">@(string.IsNullOrEmpty(Model.Warnings) ? "Not available." : Model.Warnings)</p>
+    </div>
+</div>

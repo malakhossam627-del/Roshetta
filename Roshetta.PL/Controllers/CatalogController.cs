@@ -20,7 +20,7 @@ namespace Roshetta.PL.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var item = await _catalogService.GetByIdAsync(id);
+            var item = await _catalogService.GetDetailsAsync(id);
             if (item == null) return NotFound();
             return View(item);
         }

@@ -7,5 +7,7 @@ namespace Roshetta.BLL.Services
         Task<List<CatalogItemViewModel>> GetAllAsync();
         Task<CatalogItemViewModel?> GetByIdAsync(int productId);
         Task<List<CatalogItemViewModel>> SearchAsync(string term);
+        Task<CatalogDetailsViewModel?> GetDetailsAsync(int productId);
     }
+    
 }

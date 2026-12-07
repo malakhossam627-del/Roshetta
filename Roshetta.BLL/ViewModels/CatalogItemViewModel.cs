@@ -2,6 +2,7 @@ namespace Roshetta.BLL.ViewModels
 {
     public class CatalogItemViewModel
     {
+        public string? ImageUrl { get; set; }
         public int ProductId { get; set; }
         public int MedicineId { get; set; }
         public string NameEn { get; set; } = string.Empty;

@@ -28,6 +28,7 @@ namespace Roshetta.BLL.Services
                     Strength = p.Strength,
                     DosageForm = p.DosageForm,
                     PackSize = p.PackSize,
+                    ImageUrl = p.ImageUrl,
                     MinPrice = p.Inventories.Any()
                         ? p.Inventories.Min(i => i.UnitPrice)
                         : (decimal?)null,
@@ -63,6 +64,7 @@ namespace Roshetta.BLL.Services
                     DosageForm = p.DosageForm,
                     PackSize = p.PackSize,
                     SKU = p.SKU,
+                    ImageUrl = p.ImageUrl,
                     IntendedUse = p.Medicine.IntendedUse,
                     SideEffects = p.Medicine.SideEffects,
                     Warnings = p.Medicine.Warnings,

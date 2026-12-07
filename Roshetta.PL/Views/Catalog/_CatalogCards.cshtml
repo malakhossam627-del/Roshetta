@@ -11,6 +11,9 @@ else
         {
             <div class="col">
                 <div class="rosetta-card h-100 p-3 d-flex flex-column">
+                    <img class="rs-med-img mb-3" alt="@item.NameEn"
+                         src="@(string.IsNullOrEmpty(item.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : item.ImageUrl)" />
+
                     <h5 class="mb-1">@item.NameEn</h5>
                     <h6 class="text-muted mb-2">@item.NameAr</h6>
 

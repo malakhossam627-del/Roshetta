@@ -8,6 +8,9 @@
     <a asp-action="Index" class="btn-rosetta-success mb-3">Back to catalogue</a>
 
     <div class="rosetta-card p-4 mb-3">
+        <img class="rs-med-img mb-3" alt="@Model.NameEn"
+             src="@(string.IsNullOrEmpty(Model.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : Model.ImageUrl)" />
+
         <h2 class="rs-title mb-1">@Model.NameEn</h2>
         <h5 class="text-muted mb-3">@Model.NameAr</h5>
 

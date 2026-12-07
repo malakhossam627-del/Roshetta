@@ -1,0 +1,61 @@
+@using Roshetta.BLL.DTOs.Safety
+@model KbDocumentInput
+
+<form asp-action="@(ViewData["FormAction"] as string)" asp-route-id="@ViewData["DocumentId"]" method="post" class="rosetta-card p-4">
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div class="alert alert-danger">
+            @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+            {
+                <div>@error.ErrorMessage</div>
+            }
+        </div>
+    }
+
+    <input type="hidden" asp-for="ContentLocked" />
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label-rosetta"></label>
+            <input asp-for="Title" class="form-control form-control-rosetta" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Language" class="form-label-rosetta"></label>
+            <select asp-for="Language" class="form-select form-control-rosetta">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+            <span asp-validation-for="Language" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Version" class="form-label-rosetta"></label>
+            <input asp-for="Version" class="form-control form-control-rosetta" />
+            <span asp-validation-for="Version" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="SourceName" class="form-label-rosetta"></label>
+            <input asp-for="SourceName" class="form-control form-control-rosetta" placeholder="e.g. Egyptian Drug Authority leaflet" />
+            <span asp-validation-for="SourceName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="SourceUrl" class="form-label-rosetta"></label>
+            <input asp-for="SourceUrl" class="form-control form-control-rosetta" placeholder="https://..." />
+            <span asp-validation-for="SourceUrl" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Content" class="form-label-rosetta"></label>
+            <textarea asp-for="Content" rows="14" class="form-control form-control-rosetta" readonly="@Model.ContentLocked"></textarea>
+            <span asp-validation-for="Content" class="text-danger small"></span>
+            <div class="form-text">
+                Separate paragraphs with a blank line. Each paragraph becomes a citable chunk.
+                Saving puts the document back to Draft until a pharmacist publishes it.
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-rosetta-primary"><i class="bi bi-save"></i> Save as draft</button>
+        <a class="btn btn-rosetta-outline" asp-action="Index">Cancel</a>
+    </div>
+</form>

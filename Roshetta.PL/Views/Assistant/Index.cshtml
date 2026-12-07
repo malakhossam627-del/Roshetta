@@ -1,0 +1,125 @@
+@using Roshetta.BLL.DTOs.Safety
+@model AssistantChatDto
+@{
+    ViewData["Title"] = "AI Assistant";
+    ViewData["SafetyTab"] = "assistant";
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-robot"></i></div>
+            <div>
+                <h1>Roshetta AI Assistant</h1>
+                <p>Ask about your medicines. Answers come only from pharmacist-reviewed sources.</p>
+            </div>
+            <a class="btn btn-light ms-auto" asp-action="Index" asp-route-newChat="true"><i class="bi bi-plus-lg me-1"></i>New chat</a>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        <div class="safety-notice warn">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+                General information only, not a substitute for a doctor or a licensed pharmacist.
+                In an emergency call <strong>123</strong> or go to the nearest emergency room.
+            </div>
+        </div>
+
+        <div class="rosetta-card chat-card">
+            <div class="chat-scroll" id="chatScroll" aria-live="polite">
+                @if (Model.Messages.Count == 0)
+                {
+                    <div class="chat-empty" id="chatEmpty">
+                        <i class="bi bi-chat-heart"></i>
+                        <h2 class="h5 mt-2 mb-1">How can I help today?</h2>
+                        <p class="small mb-0">Try one of these, or type your own question.</p>
+                        <div class="chat-suggestions">
+                            <button type="button" data-q="Can I take ibuprofen with warfarin?">Can I take ibuprofen with warfarin?</button>
+                            <button type="button" data-q="What should I do if I miss a dose?">What if I miss a dose?</button>
+                            <button type="button" data-q="Is paracetamol safe with cold medicine?">Paracetamol and cold medicine</button>
+                            <button type="button" data-q="هل الباراسيتامول آمن مع أدوية البرد؟">الباراسيتامول وأدوية البرد</button>
+                        </div>
+                    </div>
+                }
+                <div id="chatMessages"><partial name="_ChatMessages" model="Model.Messages" /></div>
+            </div>
+
+            <form asp-action="SendMessage" method="post" id="chatForm" class="chat-input-bar">
+                <input type="hidden" name="ConversationId" id="conversationId" value="@Model.ConversationId" />
+                <div class="d-flex gap-2 align-items-end">
+                    <textarea name="Message" id="chatInput" rows="2" maxlength="1000"
+                              class="form-control form-control-rosetta"
+                              placeholder="Ask about a medicine, side effects, or whether two medicines can be taken together..."
+                              required></textarea>
+                    <button type="submit" id="chatSend" class="btn btn-rosetta-primary">
+                        <i class="bi bi-send-fill"></i><span class="d-none d-sm-inline">Send</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var $form = $('#chatForm'), $input = $('#chatInput'), $send = $('#chatSend');
+            var $list = $('#chatMessages'), $scroll = $('#chatScroll'), $empty = $('#chatEmpty');
+            var assistantBase = '@Url.Action("Index", "Assistant")';
+
+            function scrollDown() { $scroll.scrollTop($scroll[0].scrollHeight); }
+            scrollDown();
+
+            $('.chat-suggestions button').on('click', function () {
+                $input.val($(this).data('q')).focus();
+            });
+
+            // Enter sends, Shift+Enter adds a new line
+            $input.on('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $form.trigger('submit'); }
+            });
+
+            $form.on('submit', function (e) {
+                e.preventDefault();
+                var text = $.trim($input.val());
+                if (!text) { return; }
+
+                $empty.hide();
+                $send.prop('disabled', true);
+
+                var $mine = $('<div class="chat-row user"><div class="chat-avatar">You</div><div><div class="chat-bubble"><span class="chat-text"></span></div></div></div>');
+                $mine.find('.chat-text').text(text);
+                var $typing = $('<div class="chat-row assistant"><div class="chat-avatar"><i class="bi bi-robot"></i></div><div class="chat-bubble typing-dots"><span></span><span></span><span></span></div></div>');
+                $list.append($mine).append($typing);
+                scrollDown();
+
+                $.ajax({ url: $form.attr('action'), type: 'POST', data: $form.serialize() })
+                    .done(function (html, status, xhr) {
+                        $mine.remove();
+                        $typing.remove();
+                        $list.append(html);
+                        var cid = xhr.getResponseHeader('X-Conversation-Id');
+                        if (cid) {
+                            $('#conversationId').val(cid);
+                            history.replaceState(null, '', assistantBase + '/Index/' + cid);
+                        }
+                        $input.val('');
+                    })
+                    .fail(function (xhr) {
+                        $mine.remove();
+                        $typing.remove();
+                        var msg = (xhr.responseJSON && xhr.responseJSON.error) || 'Something went wrong. Please try again.';
+                        $list.append($('<div class="alert alert-danger"></div>').text(msg));
+                    })
+                    .always(function () {
+                        $send.prop('disabled', false);
+                        scrollDown();
+                        $input.focus();
+                    });
+            });
+        })();
+    </script>
+}

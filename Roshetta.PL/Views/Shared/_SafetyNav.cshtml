@@ -1,0 +1,30 @@
+@inject Microsoft.Extensions.Hosting.IHostEnvironment SafetyEnv
+@{
+    var tab = ViewData["SafetyTab"] as string ?? string.Empty;
+    var isStaff = Roshetta.PL.Services.SafetyAccess.IsStaff(User, SafetyEnv);
+}
+<link rel="stylesheet" href="~/css/safety-module.css" asp-append-version="true" />
+<nav class="safety-tabs" aria-label="AI assistant and medication safety">
+    <a class="order-filter-tab @(tab == "assistant" ? "active" : "")" asp-controller="Assistant" asp-action="Index">
+        <i class="bi bi-chat-dots me-2"></i>AI Assistant
+    </a>
+    <a class="order-filter-tab @(tab == "chats" ? "active" : "")" asp-controller="Assistant" asp-action="History">
+        <i class="bi bi-clock-history me-2"></i>My chats
+    </a>
+    <a class="order-filter-tab @(tab == "interaction" ? "active" : "")" asp-controller="Interaction" asp-action="Check">
+        <i class="bi bi-shield-check me-2"></i>Interaction checker
+    </a>
+    <a class="order-filter-tab @(tab == "interaction-history" ? "active" : "")" asp-controller="Interaction" asp-action="History">
+        <i class="bi bi-journal-medical me-2"></i>My checks
+    </a>
+    @if (isStaff)
+    {
+        <span class="tabs-divider"></span>
+        <a class="order-filter-tab @(tab == "kb" ? "active" : "")" asp-controller="KnowledgeBase" asp-action="Index">
+            <i class="bi bi-book me-2"></i>Knowledge base
+        </a>
+        <a class="order-filter-tab @(tab == "flags" ? "active" : "")" asp-controller="SafetyFlags" asp-action="Index">
+            <i class="bi bi-flag me-2"></i>Safety flags
+        </a>
+    }
+</nav>

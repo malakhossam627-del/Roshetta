@@ -5,6 +5,7 @@ using Roshetta.BLL.Services.Implementations;
 using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.DataSeeder;
 using Roshetta.PL.Services;
+using Roshetta.BLL.Services.Safety;
 
 
 namespace Roshetta.PL
@@ -66,6 +67,9 @@ namespace Roshetta.PL
             builder.Services.AddScoped<IInventoryService, InventoryService>();
             builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
             builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
+            // Module 6: AI Assistant & Medication Safety
+            builder.Services.AddSafetyModule();
+
 
             var app = builder.Build();
 
@@ -76,6 +80,7 @@ namespace Roshetta.PL
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
                 DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                SafetyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
             }
             catch (Exception ex)

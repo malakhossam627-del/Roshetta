@@ -1,0 +1,91 @@
+@using Roshetta.BLL.DTOs.Safety
+@model IReadOnlyList<KbDocumentListItemDto>
+@{
+    ViewData["Title"] = "Knowledge base";
+    ViewData["SafetyTab"] = "kb";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string ?? "All";
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-book"></i></div>
+            <div>
+                <h1>Knowledge base</h1>
+                <p>Only published documents can be quoted by the AI assistant.</p>
+            </div>
+            <a class="btn btn-light ms-auto" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New document</a>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        <form method="get" asp-action="Index" class="rosetta-card p-3 mb-3 d-flex flex-wrap gap-2 align-items-center">
+            <input type="search" name="search" value="@search" class="form-control form-control-rosetta" style="max-width: 320px;" placeholder="Search title or source" />
+            <select name="status" class="form-select form-control-rosetta" style="max-width: 180px;">
+                <option value="All" selected="@(status == "All")">All statuses</option>
+                <option value="Published" selected="@(status == "Published")">Published</option>
+                <option value="Draft" selected="@(status == "Draft")">Draft</option>
+            </select>
+            <button type="submit" class="btn btn-rosetta-secondary"><i class="bi bi-funnel"></i> Filter</button>
+        </form>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state-box">
+                <div class="empty-state-icon"><i class="bi bi-journal-plus"></i></div>
+                <h2 class="h5">No documents found</h2>
+                <p class="text-secondary">Add a reviewed source so the assistant has something to cite.</p>
+                <a class="btn btn-rosetta-primary" asp-action="Create">New document</a>
+            </div>
+        }
+        else
+        {
+            <div class="rosetta-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table safety-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Source</th>
+                                <th>Lang</th>
+                                <th>Version</th>
+                                <th class="text-center">Chunks</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model)
+                            {
+                                var isArabic = d.Language == "ar";
+                                <tr>
+                                    <td class="fw-semibold" style="color: var(--dark-navy);" dir="@(isArabic ? "rtl" : "ltr")">@d.Title</td>
+                                    <td class="small text-secondary">@d.SourceName</td>
+                                    <td class="text-uppercase small">@d.Language</td>
+                                    <td class="small">@d.Version</td>
+                                    <td class="text-center">@d.ChunkCount</td>
+                                    <td>
+                                        <span class="status-pill @(d.Status == "Published" ? "status-published" : "status-draft")">@d.Status</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-rosetta-outline btn-sm" asp-action="Details" asp-route-id="@d.DocumentId">Open</a>
+                                        <a class="btn btn-rosetta-outline btn-sm" asp-action="Edit" asp-route-id="@d.DocumentId">Edit</a>
+                                        @if (d.Status != "Published")
+                                        {
+                                            <form asp-action="Publish" asp-route-id="@d.DocumentId" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-rosetta-success btn-sm">Publish</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

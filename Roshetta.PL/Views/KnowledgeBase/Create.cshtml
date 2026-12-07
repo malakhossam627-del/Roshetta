@@ -1,0 +1,26 @@
+@using Roshetta.BLL.DTOs.Safety
+@model KbDocumentInput
+@{
+    ViewData["Title"] = "New knowledge document";
+    ViewData["SafetyTab"] = "kb";
+    ViewData["FormAction"] = "Create";
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-journal-plus"></i></div>
+            <div>
+                <h1>New knowledge document</h1>
+                <p>Write or paste reviewed content for the assistant to cite.</p>
+            </div>
+        </div>
+
+        <partial name="_SafetyNav" />
+        <partial name="_KbForm" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

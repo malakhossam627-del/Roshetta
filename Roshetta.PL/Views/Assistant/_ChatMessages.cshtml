@@ -1,0 +1,17 @@
+@using Roshetta.BLL.DTOs.Safety
+@model IEnumerable<MessageDto>
+@foreach (var m in Model)
+{
+    var rtl = m.Content.Any(ch => ch >= '\u0600' && ch <= '\u06FF');
+    <div class="chat-row @(m.IsUser ? "user" : "assistant")">
+        <div class="chat-avatar">@if (m.IsUser){<span>You</span>}else{<i class="bi bi-robot"></i>}</div>
+        <div>
+            <div class="chat-bubble" dir="@(rtl ? "rtl" : "ltr")"><span class="chat-text">@m.Content</span>@if (m.Citations.Count > 0){<div class="chat-sources"><div class="fw-semibold mb-1">Sources</div>@foreach (var c in m.Citations){<span class="src"><b>[@c.Order]</b> @(c.DocumentTitle + (string.IsNullOrWhiteSpace(c.SourceName) ? "" : " · " + c.SourceName))</span>}</div>}</div>
+            @if (m.IsFlagged && !m.IsUser)
+            {
+                <div class="chat-flagged"><i class="bi bi-flag-fill"></i> Flagged for pharmacist review</div>
+            }
+            <div class="chat-meta">@m.CreatedAt.ToLocalTime().ToString("HH:mm")</div>
+        </div>
+    </div>
+}

@@ -1,0 +1,69 @@
+@using Roshetta.BLL.DTOs.Safety
+@model IReadOnlyList<ConversationSummaryDto>
+@{
+    ViewData["Title"] = "My chats";
+    ViewData["SafetyTab"] = "chats";
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-clock-history"></i></div>
+            <div>
+                <h1>My conversations</h1>
+                <p>Reopen an earlier chat with the assistant.</p>
+            </div>
+            <a class="btn btn-light ms-auto" asp-action="Index" asp-route-newChat="true"><i class="bi bi-plus-lg me-1"></i>New chat</a>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state-box">
+                <div class="empty-state-icon"><i class="bi bi-chat-dots"></i></div>
+                <h2 class="h5">No conversations yet</h2>
+                <p class="text-secondary">Ask the assistant your first question.</p>
+                <a class="btn btn-rosetta-primary" asp-action="Index" asp-route-newChat="true">Start a chat</a>
+            </div>
+        }
+        else
+        {
+            <div class="rosetta-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table safety-table">
+                        <thead>
+                            <tr>
+                                <th>Conversation</th>
+                                <th>Last activity</th>
+                                <th class="text-center">Messages</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold" style="color: var(--dark-navy);">@c.Title</div>
+                                        @if (c.FlagCount > 0)
+                                        {
+                                            <span class="chat-flagged mt-1"><i class="bi bi-flag-fill"></i> Reviewed by pharmacists when needed</span>
+                                        }
+                                    </td>
+                                    <td class="text-secondary small">@c.LastActivity.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                    <td class="text-center">@c.MessageCount</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-rosetta-secondary btn-sm" asp-action="Index" asp-route-id="@c.ConversationId">Open</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

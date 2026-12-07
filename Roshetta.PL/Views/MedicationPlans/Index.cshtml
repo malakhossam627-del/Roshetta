@@ -1,0 +1,20 @@
+@model List<Roshetta.BLL.ViewModels.Medication.PlanListItemVm>
+@{ ViewData["Title"] = "My Medication Plans"; }
+<link rel="stylesheet" href="~/css/medication.css" asp-append-version="true" />
+<div class="rm">
+  <div class="rm-head"><h1>My Medication Plans</h1><a class="rm-btn" asp-action="Create">+ Add Medication</a></div>
+  <div class="rm-card">
+  @if (!Model.Any()) { <p class="rm-empty">No plans yet. Add your first medication to start getting reminders.</p> }
+  @foreach (var p in Model) {
+    <div class="rm-row">
+      <div><div class="rm-name">@p.MedicineName</div><div class="rm-sub">@p.Dosage · from @p.StartDate.ToString("dd MMM yyyy")@(p.EndDate.HasValue ? " to " + p.EndDate.Value.ToString("dd MMM yyyy") : "")</div></div>
+      <span class="rm-pill @(p.IsActive ? "taken" : "off")">@(p.IsActive ? "Active" : "Inactive")</span>
+      <div class="rm-actions">
+        <a class="rm-btn ghost" asp-action="Details" asp-route-id="@p.Id">Details</a>
+        <a class="rm-btn ghost" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+        @if (p.IsActive) { <form asp-action="Deactivate" asp-route-id="@p.Id" method="post"><button class="rm-btn bad" onclick="return confirm('Stop this plan?')">Deactivate</button></form> }
+      </div>
+    </div>
+  }
+  </div>
+</div>

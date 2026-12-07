@@ -1,0 +1,12 @@
+@model List<Roshetta.BLL.ViewModels.Medication.DoseEventVm>
+@{ ViewData["Title"] = "Dose History"; }
+<link rel="stylesheet" href="~/css/medication.css" asp-append-version="true" />
+<div class="rm">
+  <div class="rm-head"><h1>Dose History</h1><a class="rm-btn ghost" asp-action="Today">Back to today</a></div>
+  <div class="rm-card rm-scroll">
+  @if (!Model.Any()) { <p class="rm-empty">No doses recorded yet.</p> } else {
+  <table><thead><tr><th>Date</th><th>Medicine</th><th>Dose</th><th>Status</th></tr></thead><tbody>
+  @foreach (var e in Model) { <tr><td>@e.ScheduledAt.ToString("dd MMM yyyy, hh:mm tt")</td><td class="rm-name">@e.MedicineName</td><td>@e.DoseText</td><td><span class="rm-pill @e.Status.ToLower()">@e.Status</span></td></tr> }
+  </tbody></table> }
+  </div>
+</div>

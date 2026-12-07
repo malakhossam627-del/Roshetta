@@ -1,0 +1,64 @@
+@model List<Roshetta.BLL.DTOs.ConsentItemDto>
+@{
+    ViewData["Title"] = "Privacy & Consent";
+}
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="pr-page">
+    <h1 class="pr-title">Privacy &amp; Consent</h1>
+    <p class="pr-subtitle">Choose how Roshetta can use your data. You can change your mind at any time.</p>
+
+    <section class="pr-card">
+        <div class="pr-card-head">
+            <span class="pr-icon"><i class="bi bi-shield-check"></i></span>
+            <h3>Your Consents</h3>
+        </div>
+
+        @foreach (var c in Model)
+        {
+            <div class="pr-row cs-row">
+                <div class="cs-info">
+                    <div class="cs-title">@c.Title</div>
+                    <div class="pr-desc">@c.Description</div>
+                    <div class="cs-meta">
+                        @if (c.IsGranted && c.GrantedAt.HasValue)
+                        {
+                            <span>Granted on @c.GrantedAt.Value.ToString("MMM dd, yyyy")</span>
+                            @if (!string.IsNullOrEmpty(c.PolicyVersion))
+                            {
+                                <span> · Policy v@(c.PolicyVersion)</span>
+                            }
+                        }
+                        else if (c.WithdrawnAt.HasValue)
+                        {
+                            <span>Withdrawn on @c.WithdrawnAt.Value.ToString("MMM dd, yyyy")</span>
+                        }
+                        else
+                        {
+                            <span>Not answered yet</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="cs-action">
+                    @if (c.IsGranted)
+                    {
+                        <span class="pr-badge">Granted</span>
+                        <form asp-action="Withdraw" method="post">
+                            <input type="hidden" name="purpose" value="@c.Purpose" />
+                            <button type="submit" class="ad-btn ad-btn-danger">Withdraw</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="pr-badge pr-badge-off cs-off">Off</span>
+                        <form asp-action="Grant" method="post">
+                            <input type="hidden" name="purpose" value="@c.Purpose" />
+                            <button type="submit" class="pr-edit-btn cs-grant">Grant</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+</div>

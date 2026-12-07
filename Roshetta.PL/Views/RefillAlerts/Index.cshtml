@@ -1,0 +1,19 @@
+@model List<Roshetta.BLL.ViewModels.Medication.RefillAlertVm>
+@{ ViewData["Title"] = "Refill Alerts"; }
+<link rel="stylesheet" href="~/css/medication.css" asp-append-version="true" />
+<div class="rm">
+  <div class="rm-head"><h1>Refill Alerts</h1></div>
+  <div class="rm-card">
+  @if (!Model.Any()) { <p class="rm-empty">You have enough of all your medicines for now.</p> }
+  @foreach (var a in Model) {
+    <div class="rm-row">
+      <div><div class="rm-name">@a.MedicineName</div><div class="rm-sub">About @a.DaysLeft day@(a.DaysLeft == 1 ? "" : "s") left</div></div>
+      <span class="rm-pill @(a.DaysLeft <= 3 ? "skipped" : "pending")">@(a.DaysLeft <= 3 ? "Running out" : "Refill soon")</span>
+      <div class="rm-actions">
+        <a class="rm-btn" asp-controller="Catalog" asp-action="Search" asp-route-q="@a.MedicineName">Order refill</a>
+        <form asp-action="Dismiss" asp-route-id="@a.Id" method="post"><button class="rm-btn ghost">Dismiss</button></form>
+      </div>
+    </div>
+  }
+  </div>
+</div>

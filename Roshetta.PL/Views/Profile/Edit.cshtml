@@ -1,0 +1,71 @@
+@model Roshetta.BLL.DTOs.EditProfileDto
+@{
+    ViewData["Title"] = "Edit Profile";
+    var img = ViewBag.ImageUrl as string;
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "?" : Model.FullName.Trim().Substring(0, 1).ToUpper();
+}
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="pr-page pe-page">
+    <h1 class="pr-title">Edit Profile</h1>
+    <p class="pr-subtitle">Update your personal information</p>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="pe-form">
+        <div asp-validation-summary="ModelOnly" class="pr-alert-error"></div>
+
+        <!-- الصورة في النص -->
+        <div class="pe-photo">
+            <label for="pfImage" class="pe-avatar-btn" title="Change photo">
+                <div class="pr-avatar pe-avatar">
+                    <img id="pfPreview" src="@img" alt="" style="@(string.IsNullOrEmpty(img) ? "display:none" : "")" />
+                    @if (string.IsNullOrEmpty(img))
+                    {
+                        <span id="pfInitial">@initial</span>
+                    }
+                </div>
+                <span class="pe-camera"><i class="bi bi-camera-fill"></i></span>
+            </label>
+            <input type="file" name="image" id="pfImage" accept=".jpg,.jpeg,.png,.webp" hidden />
+            <span class="pe-photo-hint">Click the photo to change it (JPG, PNG or WEBP, max 2 MB)</span>
+        </div>
+
+        <!-- الحقول تحتها -->
+        <div class="pr-field">
+            <label asp-for="FullName">Full name</label>
+            <input asp-for="FullName" class="pr-input" placeholder="Enter your full name" />
+            <span asp-validation-for="FullName" class="pr-error"></span>
+        </div>
+
+        <div class="pr-field">
+            <label>Email</label>
+            <input class="pr-input" value="@ViewBag.Email" placeholder="Email address" disabled />
+            <small class="pr-hint">Email can't be changed.</small>
+        </div>
+
+        <div class="pr-field">
+            <label asp-for="Phone">Phone</label>
+            <input asp-for="Phone" class="pr-input" placeholder="e.g. 01012345678" />
+            <span asp-validation-for="Phone" class="pr-error"></span>
+        </div>
+
+        <div class="pr-actions">
+            <button type="submit" class="pr-edit-btn">Save Changes</button>
+            <a asp-action="Index" class="pr-edit-btn pr-btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        document.getElementById('pfImage').addEventListener('change', function (e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const p = document.getElementById('pfPreview');
+            p.src = URL.createObjectURL(f);
+            p.style.display = 'block';
+            const i = document.getElementById('pfInitial');
+            if (i) i.style.display = 'none';
+        });
+    </script>
+}

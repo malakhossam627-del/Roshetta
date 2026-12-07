@@ -1,0 +1,131 @@
+@using Roshetta.BLL.DTOs.Safety
+@model InteractionCheckPageModel
+@{
+    ViewData["Title"] = "Interaction checker";
+    ViewData["SafetyTab"] = "interaction";
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-shield-check"></i></div>
+            <div>
+                <h1>Medication interaction checker</h1>
+                <p>Pick two or more medicines to see whether they are known to interact.</p>
+            </div>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger d-flex align-items-center shadow-sm" style="border-radius: var(--radius-sm);">
+                <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                <div class="fw-semibold">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            </div>
+        }
+
+        <form asp-action="Check" method="post" id="checkForm">
+
+            @if (Model.PlanItems.Count > 0)
+            {
+                <div class="rosetta-card mb-4 overflow-hidden">
+                    <div class="rosetta-card-header">
+                        <h2 class="h6 mb-0"><i class="bi bi-capsule-pill me-2"></i>From my medication plan</h2>
+                    </div>
+                    <div class="med-picker" style="border: none; border-radius: 0;">
+                        @foreach (var p in Model.PlanItems)
+                        {
+                            <label class="med-option">
+                                <input type="checkbox" class="med-check" name="PlanItemIds" value="@p.PlanItemId"
+                                       checked="@Model.Input.PlanItemIds.Contains(p.PlanItemId)" />
+                                <span>
+                                    <span class="fw-semibold">@p.DisplayName</span>
+                                    @if (!string.IsNullOrEmpty(p.DoseText))
+                                    {
+                                        <span class="text-secondary small"> · @p.DoseText</span>
+                                    }
+                                </span>
+                                <span class="ar small">@p.PlanName</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="rosetta-card mb-4 overflow-hidden">
+                <div class="rosetta-card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <h2 class="h6 mb-0"><i class="bi bi-search me-2"></i>Other medicines</h2>
+                    <input type="search" id="medSearch" class="form-control form-control-rosetta" style="max-width: 280px;"
+                           placeholder="Search in English or Arabic" autocomplete="off" />
+                </div>
+                <div class="med-picker" style="border: none; border-radius: 0;">
+                    @if (Model.Medicines.Count == 0)
+                    {
+                        <div class="p-4 text-center text-secondary">No medicines are available yet.</div>
+                    }
+                    @foreach (var m in Model.Medicines)
+                    {
+                        <label class="med-option" data-search="@((m.NameEn + " " + m.NameAr).ToLowerInvariant())">
+                            <input type="checkbox" class="med-check" name="MedicineIds" value="@m.MedicineId"
+                                   checked="@Model.Input.MedicineIds.Contains(m.MedicineId)" />
+                            <span class="fw-semibold">@m.NameEn</span>
+                            @if (string.Equals(m.PrescriptionType, "Rx", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="badge-rx">Rx</span>
+                            }
+                            <span class="ar" dir="rtl">@m.NameAr</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <button type="submit" id="checkSubmit" class="btn btn-rosetta-primary px-4" disabled>
+                    <i class="bi bi-shield-check"></i> Check interactions
+                </button>
+                <span class="text-secondary">Selected: <span class="selected-counter" id="selectedCount">0</span></span>
+                <a class="ms-auto small" asp-action="History">View my previous checks</a>
+            </div>
+
+            <div class="safety-notice mt-4">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>
+                    The result only reflects the rules in our current ruleset. "No interactions found" does not mean the
+                    combination is safe. Always confirm with a licensed pharmacist or your doctor.
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var $checks = $('.med-check');
+            var $submit = $('#checkSubmit');
+
+            function refresh() {
+                var n = $checks.filter(':checked').length;
+                $('#selectedCount').text(n);
+                $submit.prop('disabled', n < 2);
+            }
+            $checks.on('change', refresh);
+            refresh();
+
+            $('#medSearch').on('input', function () {
+                var q = $.trim($(this).val()).toLowerCase();
+                $('.med-option[data-search]').each(function () {
+                    $(this).toggle(!q || $(this).attr('data-search').indexOf(q) !== -1);
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,76 @@
+@model List<PharmacistOrderSummaryDto>
+@{
+    ViewData["Title"] = "Pharmacist Orders";
+    var filter = ViewBag.Filter as string ?? "All";
+    var search = ViewBag.Search as string;
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <div class="mb-3">
+        <h1 class="ph-page-title">Orders</h1>
+        <p class="ph-page-sub">@Model.Count order(s) shown</p>
+    </div>
+
+    <partial name="_PharmacyNav" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="ph-tabs">
+            <a asp-action="Index" asp-route-filter="All" asp-route-search="@search" class="order-filter-tab @(filter == "All" ? "active" : "")">All</a>
+            <a asp-action="Index" asp-route-filter="Review" asp-route-search="@search" class="order-filter-tab @(filter == "Review" ? "active" : "")">Needs review</a>
+            <a asp-action="Index" asp-route-filter="Active" asp-route-search="@search" class="order-filter-tab @(filter == "Active" ? "active" : "")">In progress</a>
+            <a asp-action="Index" asp-route-filter="Completed" asp-route-search="@search" class="order-filter-tab @(filter == "Completed" ? "active" : "")">Delivered</a>
+            <a asp-action="Index" asp-route-filter="Closed" asp-route-search="@search" class="order-filter-tab @(filter == "Closed" ? "active" : "")">Cancelled or rejected</a>
+        </div>
+        <form method="get" asp-action="Index" class="d-flex gap-2">
+            <input type="hidden" name="filter" value="@filter" />
+            <input type="search" name="search" value="@search" class="form-control form-control-rosetta" placeholder="Order number or customer" aria-label="Search orders" />
+            <button type="submit" class="btn-rosetta-primary"><i class="bi bi-search"></i> Search</button>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-box">
+            <div class="empty-state-icon"><i class="bi bi-receipt"></i></div>
+            <h3 class="h4 fw-bold">No orders found</h3>
+            <p class="text-secondary mb-3">There are no orders for this filter.</p>
+            <a asp-action="Index" class="btn-rosetta-primary">Show all orders</a>
+        </div>
+    }
+    else
+    {
+        <div class="rosetta-card">
+            <div class="ph-table-wrap">
+                <table class="ph-table">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Items</th><th class="text-end">Total</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="ph-cell-title">@o.OrderNumber</div>
+                                <div class="ph-cell-sub">@o.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                            </td>
+                            <td>@o.CustomerName</td>
+                            <td><partial name="_StatusBadge" model="o.Status" /></td>
+                            <td>@o.ItemCount</td>
+                            <td class="text-end fw-bold">@o.TotalAmount.ToString("N2") EGP</td>
+                            <td class="text-end">
+                                @if (o.RequiresRxReview)
+                                {
+                                    <a asp-action="Review" asp-route-id="@o.OrderId" class="btn-rosetta-primary py-1 px-3">Review</a>
+                                }
+                                else
+                                {
+                                    <a asp-action="Details" asp-route-id="@o.OrderId" class="btn-rosetta-outline py-1 px-3">View</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,8 @@
+@model string?
+@{
+    var label = string.IsNullOrWhiteSpace(Model) ? "Unknown" : Model.Trim();
+    var key = label.ToLowerInvariant();
+    var known = new[] { "minor", "moderate", "major", "contraindicated", "low", "medium", "high" };
+    var css = known.Contains(key) ? "sev-" + key : "sev-unknown";
+}
+<span class="sev-badge @css">@label</span>

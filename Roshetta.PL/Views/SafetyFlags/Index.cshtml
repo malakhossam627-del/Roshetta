@@ -1,0 +1,96 @@
+@using Roshetta.BLL.DTOs.Safety
+@model SafetyFlagIndexDto
+@{
+    ViewData["Title"] = "Safety flags";
+    ViewData["SafetyTab"] = "flags";
+    var severities = new[] { "All", "High", "Medium", "Low" };
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-flag"></i></div>
+            <div>
+                <h1>Safety flags</h1>
+                <p>Risky questions and serious interactions that need a pharmacist's review.</p>
+            </div>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <a class="rosetta-card stat-tile @(Model.StatusFilter == "Open" ? "active" : "")" asp-action="Index" asp-route-status="Open" asp-route-severity="@Model.SeverityFilter">
+                    <i class="bi bi-flag-fill fs-3" style="color: var(--rs-amber);"></i>
+                    <div><div class="num">@Model.OpenCount</div><div class="lbl">Open</div></div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="rosetta-card stat-tile @(Model.StatusFilter == "Resolved" ? "active" : "")" asp-action="Index" asp-route-status="Resolved" asp-route-severity="@Model.SeverityFilter">
+                    <i class="bi bi-check-circle-fill fs-3" style="color: var(--success-green);"></i>
+                    <div><div class="num">@Model.ResolvedCount</div><div class="lbl">Resolved</div></div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="rosetta-card stat-tile @(Model.StatusFilter == "Dismissed" ? "active" : "")" asp-action="Index" asp-route-status="Dismissed" asp-route-severity="@Model.SeverityFilter">
+                    <i class="bi bi-slash-circle fs-3 text-secondary"></i>
+                    <div><div class="num">@Model.DismissedCount</div><div class="lbl">Dismissed</div></div>
+                </a>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="order-filter-tab @(Model.StatusFilter == "All" ? "active" : "")" asp-action="Index" asp-route-status="All" asp-route-severity="@Model.SeverityFilter">All statuses</a>
+            <span class="tabs-divider" style="width:1px; background: var(--border-color);"></span>
+            @foreach (var s in severities)
+            {
+                <a class="order-filter-tab @(Model.SeverityFilter == s ? "active" : "")" asp-action="Index" asp-route-status="@Model.StatusFilter" asp-route-severity="@s">@(s == "All" ? "Any severity" : s)</a>
+            }
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="empty-state-box">
+                <div class="empty-state-icon"><i class="bi bi-shield-check"></i></div>
+                <h2 class="h5">Nothing to review here</h2>
+                <p class="text-secondary mb-0">No flags match this filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="rosetta-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table safety-table">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Type</th>
+                                <th>Customer</th>
+                                <th>Message</th>
+                                <th>Raised</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var f in Model.Items)
+                            {
+                                <tr>
+                                    <td><partial name="_SeverityBadge" model="f.Severity" /></td>
+                                    <td class="fw-semibold">@f.FlagType</td>
+                                    <td>@f.UserName</td>
+                                    <td class="small text-secondary" style="max-width: 320px;">@f.MessageExcerpt</td>
+                                    <td class="small text-secondary text-nowrap">@f.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")</td>
+                                    <td><span class="status-pill status-@(f.Status.ToLowerInvariant())">@f.Status</span></td>
+                                    <td class="text-end"><a class="btn btn-rosetta-secondary btn-sm" asp-action="Details" asp-route-id="@f.SafetyFlagId">Review</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

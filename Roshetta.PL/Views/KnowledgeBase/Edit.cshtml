@@ -1,0 +1,36 @@
+@using Roshetta.BLL.DTOs.Safety
+@model KbDocumentInput
+@{
+    ViewData["Title"] = "Edit knowledge document";
+    ViewData["SafetyTab"] = "kb";
+    ViewData["FormAction"] = "Edit";
+    ViewData["DocumentId"] = ViewBag.DocumentId;
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-pencil-square"></i></div>
+            <div>
+                <h1>Edit knowledge document</h1>
+                <p>Any change sends the document back to Draft for pharmacist review.</p>
+            </div>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        @if (Model.ContentLocked)
+        {
+            <div class="safety-notice warn">
+                <i class="bi bi-lock-fill"></i>
+                <div>The text is locked because assistant answers already cite it. You can update the title, source and version only.</div>
+            </div>
+        }
+
+        <partial name="_KbForm" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,79 @@
+@using Roshetta.BLL.DTOs.Safety
+@model KbDocumentDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["SafetyTab"] = "kb";
+    var isArabic = Model.Language == "ar";
+    var safeUrl = !string.IsNullOrWhiteSpace(Model.SourceUrl)
+                  && (Model.SourceUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                      || Model.SourceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase));
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-file-medical"></i></div>
+            <div>
+                <h1 dir="@(isArabic ? "rtl" : "ltr")">@Model.Title</h1>
+                <p>
+                    <span class="status-pill @(Model.IsPublished ? "status-published" : "status-draft")">@Model.Status</span>
+                    <span class="ms-2">Version @Model.Version · @(Model.Language?.ToUpperInvariant())</span>
+                </p>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <a class="btn btn-light" asp-action="Edit" asp-route-id="@Model.DocumentId"><i class="bi bi-pencil me-1"></i>Edit</a>
+                @if (!Model.IsPublished)
+                {
+                    <form asp-action="Publish" asp-route-id="@Model.DocumentId" method="post">
+                        <button type="submit" class="btn btn-rosetta-success"><i class="bi bi-cloud-upload"></i> Publish</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="rosetta-card p-4">
+                    <h2 class="h6 text-uppercase text-secondary mb-3">Details</h2>
+                    <dl class="mb-0 small">
+                        <dt class="text-secondary">Source</dt>
+                        <dd>
+                            @(Model.SourceName ?? "Not specified")
+                            @if (safeUrl)
+                            {
+                                <br /><a href="@Model.SourceUrl" target="_blank" rel="noopener noreferrer">Open source <i class="bi bi-box-arrow-up-right"></i></a>
+                            }
+                        </dd>
+                        <dt class="text-secondary">Reviewed by</dt>
+                        <dd>@(Model.ReviewedBy ?? "Not reviewed yet")@(Model.ReviewedAt.HasValue ? " · " + Model.ReviewedAt.Value.ToLocalTime().ToString("dd MMM yyyy") : "")</dd>
+                        <dt class="text-secondary">Published</dt>
+                        <dd>@(Model.PublishedAt.HasValue ? Model.PublishedAt.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm") : "Not published")</dd>
+                        <dt class="text-secondary">Cited in assistant answers</dt>
+                        <dd class="mb-0">@Model.CitationCount time(s)</dd>
+                    </dl>
+                    @if (Model.CitationCount > 0)
+                    {
+                        <div class="safety-notice mt-3 mb-0">
+                            <i class="bi bi-lock-fill"></i>
+                            <div>The text is locked because answers already rely on it. Metadata can still be edited.</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <h2 class="h6 text-uppercase text-secondary mb-2">Content (@Model.Chunks.Count chunk(s))</h2>
+                @foreach (var chunk in Model.Chunks)
+                {
+                    <div class="kb-chunk" dir="@(isArabic ? "rtl" : "ltr")"><span class="idx">Chunk @(chunk.ChunkIndex + 1)</span>@chunk.Content</div>
+                }
+            </div>
+        </div>
+
+        <a class="btn btn-rosetta-outline mt-3" asp-action="Index"><i class="bi bi-arrow-left"></i> Back to list</a>
+
+    </div>
+</div>

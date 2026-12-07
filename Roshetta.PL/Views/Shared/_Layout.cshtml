@@ -75,7 +75,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="javascript:void(0);" onclick="alert('AI Assistant: Roshetta intelligent medicine advisory system.');" class="sidebar-link">
+                    <a asp-controller="Assistant" asp-action="Index" class="sidebar-link @(currentController == "Assistant" || currentController == "Interaction" || currentController == "KnowledgeBase" || currentController == "SafetyFlags" ? "active" : "")">
                         <i class="bi bi-soundwave"></i>
                         <span>AI Assistant</span>
                     </a>

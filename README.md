@@ -6,11 +6,7 @@
 
 An ASP.NET Core MVC web application that combines an online pharmacy, personal medication plans with reminders, and a pharmacist-reviewed AI assistant with drug-interaction checking.
 
-![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
-![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-5C2D91)
-![EF Core](https://img.shields.io/badge/EF%20Core-InMemory%20%7C%20SQL%20Server-0F6B8D)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
-![DEPI](https://img.shields.io/badge/DEPI-Full%20Stack%20.NET-1E3A8A)
+
 
 </div>
 
@@ -19,16 +15,15 @@ An ASP.NET Core MVC web application that combines an online pharmacy, personal m
 ## Table of contents
 
 1. [Overview](#overview)
-2. [Screenshots](#screenshots)
-3. [Team and modules](#team-and-modules)
-4. [Architecture](#architecture)
-5. [Tech stack](#tech-stack)
-6. [Getting started](#getting-started)
-7. [Module 6: AI Assistant & Medication Safety](#module-6-ai-assistant--medication-safety)
-8. [Project structure](#project-structure)
-9. [Team workflow](#team-workflow)
-10. [Known limitations](#known-limitations)
-11. [Disclaimer](#disclaimer)
+2. [Team and modules](#team-and-modules)
+3. [Architecture](#architecture)
+4. [Tech stack](#tech-stack)
+5. [Getting started](#getting-started)
+6. [Module 6: AI Assistant & Medication Safety](#module-6-ai-assistant--medication-safety)
+7. [Project structure](#project-structure)
+8. [Team workflow](#team-workflow)
+9. [Known limitations](#known-limitations)
+10. [Disclaimer](#disclaimer)
 
 ---
 
@@ -43,21 +38,6 @@ Roshetta (Arabic for *prescription*) brings the everyday pharmacy journey into o
 
 The UI follows a single design system: dark-navy sidebar, mint background, rounded white cards (see `wwwroot/css/site.css`).
 
-## Screenshots
-
-> Captured from the running application with the seeded demo data.
-
-| AI Assistant | Interaction checker result |
-|---|---|
-| ![AI Assistant chat](docs/screenshots/assistant-chat.png) | ![Interaction result](docs/screenshots/interaction-result.png) |
-
-| Emergency escalation | Arabic support |
-|---|---|
-| ![Emergency reply](docs/screenshots/assistant-emergency.png) | ![Arabic answer](docs/screenshots/assistant-arabic.png) |
-
-| Knowledge base (pharmacist) | Safety flags review queue |
-|---|---|
-| ![Knowledge base](docs/screenshots/knowledge-base.png) | ![Safety flags](docs/screenshots/safety-flags.png) |
 
 ## Team and modules
 

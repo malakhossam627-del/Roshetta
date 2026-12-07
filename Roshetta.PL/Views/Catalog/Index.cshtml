@@ -1,10 +1,10 @@
-@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
+﻿@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
 
 @{
     ViewData["Title"] = "Medicine Catalogue";
 }
 
-<div class="container my-4">
+<div class="container my-4 rs-catalog">
     <h2 class="rs-title mb-4">Medicine Catalogue</h2>
     <partial name="_SearchForm" />
     <partial name="_CatalogCards" model="Model" />

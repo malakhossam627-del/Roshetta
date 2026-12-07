@@ -33,6 +33,7 @@ namespace Roshetta.PL
             });
             
             builder.Services.AddScoped<ICatalogService, CatalogService>();
+            builder.Services.AddScoped<IMedicineAdminService, MedicineAdminService>();
             // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
 
             var app = builder.Build();

@@ -1,0 +1,21 @@
+@model Roshetta.BLL.ViewModels.MedicineFormViewModel
+
+@{
+    ViewData["Title"] = "Add medicine";
+}
+
+<div class="container my-4">
+    <h2 class="rs-title mb-3">Add medicine</h2>
+
+    <form asp-action="Create" method="post" class="rosetta-card p-4">
+        <partial name="_Form" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-rosetta-success">Save</button>
+            <a asp-action="Index" class="btn-rosetta-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

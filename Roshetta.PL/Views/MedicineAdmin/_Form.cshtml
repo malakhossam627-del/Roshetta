@@ -1,0 +1,59 @@
+@model Roshetta.BLL.ViewModels.MedicineFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="MedicineId" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="NameEn" class="form-label-rosetta"></label>
+        <input asp-for="NameEn" class="form-control form-control-rosetta" />
+        <span asp-validation-for="NameEn" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="NameAr" class="form-label-rosetta"></label>
+        <input asp-for="NameAr" class="form-control form-control-rosetta" dir="rtl" />
+        <span asp-validation-for="NameAr" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="IntendedUse" class="form-label-rosetta"></label>
+        <input asp-for="IntendedUse" class="form-control form-control-rosetta" />
+        <span asp-validation-for="IntendedUse" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="SideEffects" class="form-label-rosetta"></label>
+        <textarea asp-for="SideEffects" rows="3" class="form-control form-control-rosetta"></textarea>
+        <span asp-validation-for="SideEffects" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Warnings" class="form-label-rosetta"></label>
+        <textarea asp-for="Warnings" rows="3" class="form-control form-control-rosetta"></textarea>
+        <span asp-validation-for="Warnings" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PrescriptionType" class="form-label-rosetta"></label>
+        <select asp-for="PrescriptionType" class="form-select form-control-rosetta">
+            <option value="OTC">OTC (Over the counter)</option>
+            <option value="Rx">Rx (Prescription only)</option>
+        </select>
+        <span asp-validation-for="PrescriptionType" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ContentStatus" class="form-label-rosetta"></label>
+        <select asp-for="ContentStatus" class="form-select form-control-rosetta">
+            <option value="Draft">Draft</option>
+            <option value="Approved">Approved</option>
+        </select>
+        <span asp-validation-for="ContentStatus" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ContentVersion" class="form-label-rosetta"></label>
+        <input asp-for="ContentVersion" class="form-control form-control-rosetta" />
+        <span asp-validation-for="ContentVersion" class="text-danger"></span>
+    </div>
+</div>

@@ -59,3 +59,4 @@ body {
     text-decoration: none;
     cursor: pointer;
 }
+.btn-rosetta-danger { text-decoration: none; display: inline-block; }

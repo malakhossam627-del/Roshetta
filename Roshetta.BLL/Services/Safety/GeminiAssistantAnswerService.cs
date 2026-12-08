@@ -12,9 +12,11 @@ namespace Roshetta.BLL.Services.Safety
     /// Gemini implementation of <see cref="IAssistantAnswerService"/>.
     ///
     /// It is deliberately the least trusted part of Module 6: the screener has already run, the emergency
-    /// path never reaches it, it only ever sees pharmacist-reviewed excerpts, and every failure (no key,
-    /// timeout, HTTP error, empty reply, or an answer that trips the safety post-check) returns null so the
-    /// caller falls back to the deterministic template composer. The app therefore never depends on the network.
+    /// path never reaches it, it only ever sees pharmacist-reviewed excerpts when any exist (and is told
+    /// plainly when none do, so it answers from general knowledge instead of inventing a source), and every
+    /// failure (no key, timeout, HTTP error, empty reply, or an answer that trips the safety post-check)
+    /// returns null so the caller falls back to the deterministic template composer. The app therefore never
+    /// depends on the network.
     /// </summary>
     public sealed class GeminiAssistantAnswerService : IAssistantAnswerService
     {
@@ -73,9 +75,6 @@ namespace Roshetta.BLL.Services.Safety
                 _logger.LogDebug("No Gemini API key configured; using the template composer.");
                 return null;
             }
-
-            // Nothing reviewed to ground on: the model must not answer from its own memory.
-            if (request.Sources.Count == 0) return null;
 
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(_options.RequestTimeout);
@@ -210,7 +209,7 @@ namespace Roshetta.BLL.Services.Safety
             {
                 ["systemInstruction"] = new JsonObject
                 {
-                    ["parts"] = new JsonArray(new JsonObject { ["text"] = SystemPrompt(request.IsArabic) })
+                    ["parts"] = new JsonArray(new JsonObject { ["text"] = SystemPrompt(request.IsArabic, request.Sources.Count > 0) })
                 },
                 ["contents"] = new JsonArray(new JsonObject
                 {
@@ -223,21 +222,36 @@ namespace Roshetta.BLL.Services.Safety
             return body.ToJsonString();
         }
 
-        private static string SystemPrompt(bool arabic)
+        private static string SystemPrompt(bool arabic, bool grounded)
         {
             var language = arabic ? "Egyptian-friendly Modern Standard Arabic" : "English";
+
+            var opening = grounded
+                ? "You answer general medicine questions for patients using ONLY the pharmacist-reviewed excerpts supplied in the user message. You are not a doctor and you never replace one."
+                : "The pharmacy's reviewed knowledge base has nothing about this question, so no excerpts are supplied. You answer it from your own general knowledge, in your own words. You are not a doctor and you never replace one.";
+
+            var answerRule = grounded
+                ? "4. Use only facts that appear in the numbered excerpts. If they do not answer the question, say that you could not find reviewed information and that a licensed pharmacist can help."
+                : "4. Answer the question briefly and factually from general knowledge. Never claim the pharmacy reviewed or approved this answer, and never invent an excerpt.";
+
+            var closingRules = grounded
+                ? $@"6. End by reminding the user that this is general information and that a licensed pharmacist or their doctor should confirm anything about their own case.
+7. Write in {language}, at most 120 words, plain text: no markdown, no headings, no emoji lists.
+8. Cite the excerpts you used as [1], [2] using exactly the numbers given."
+                : $@"6. Do not add your own disclaimer line; the app shows one after your answer.
+7. Write in {language}, at most 120 words, plain text: no markdown, no headings, no emoji lists.
+8. Do not cite anything: there are no excerpts in this conversation, so usedSources is an empty list.";
+
             return $@"You are the Roshetta pharmacy assistant inside an Egyptian online pharmacy app.
-You answer general medicine questions for patients using ONLY the pharmacist-reviewed excerpts supplied in the user message. You are not a doctor and you never replace one.
+{opening}
 
 Rules you must never break:
 1. Never diagnose, and never tell the user what condition or disease they have.
 2. Never recommend a dose, a dose change, doubling, skipping or stopping a medicine, and never state an amount in mg, ml, tablets or capsules.
 3. Never say that two medicines are safe to take together. Interaction findings come from the pharmacy's approved ruleset and are already shown to the user; never contradict them.
-4. Use only facts that appear in the numbered excerpts. If they do not answer the question, say that you could not find reviewed information and that a licensed pharmacist can help.
+{answerRule}
 5. Safety statements are already shown to the user and listed under ""Already shown"". Do not repeat them word for word.
-6. End by reminding the user that this is general information and that a licensed pharmacist or their doctor should confirm anything about their own case.
-7. Write in {language}, at most 120 words, plain text: no markdown, no headings, no emoji lists.
-8. Cite the excerpts you used as [1], [2] using exactly the numbers given.
+{closingRules}
 
 Return only JSON of this shape: {{""answer"": ""<the reply text>"", ""usedSources"": [<numbers of the excerpts you used>]}}";
         }
@@ -249,11 +263,19 @@ Return only JSON of this shape: {{""answer"": ""<the reply text>"", ""usedSource
             sb.AppendLine(request.Question.Trim());
             sb.AppendLine();
 
-            sb.AppendLine("Numbered excerpts from our reviewed knowledge base:");
-            foreach (var source in request.Sources)
+            if (request.Sources.Count > 0)
             {
-                sb.AppendLine($"[{source.Order}] {source.DocumentTitle}{(string.IsNullOrWhiteSpace(source.SourceName) ? string.Empty : " (" + source.SourceName + ")")}:");
-                sb.AppendLine(source.Content.Trim());
+                sb.AppendLine("Numbered excerpts from our reviewed knowledge base:");
+                foreach (var source in request.Sources)
+                {
+                    sb.AppendLine($"[{source.Order}] {source.DocumentTitle}{(string.IsNullOrWhiteSpace(source.SourceName) ? string.Empty : " (" + source.SourceName + ")")}:");
+                    sb.AppendLine(source.Content.Trim());
+                    sb.AppendLine();
+                }
+            }
+            else
+            {
+                sb.AppendLine("Our reviewed knowledge base has no document that matches this question, so no excerpts are supplied. Answer from general knowledge under rule 4.");
                 sb.AppendLine();
             }
 

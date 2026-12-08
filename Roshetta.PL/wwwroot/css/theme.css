@@ -119,3 +119,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .rs-catalog *, .rs-admin * { animation: none !important; transition: none !important; }
 }
+
+.rs-thumb { width: 56px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--soft-green); }

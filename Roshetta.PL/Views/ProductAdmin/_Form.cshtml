@@ -1,0 +1,86 @@
+@model Roshetta.BLL.ViewModels.ProductFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="ProductId" />
+<input type="hidden" asp-for="MedicineId" />
+<input type="hidden" asp-for="MedicineName" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="BrandNameEn" class="form-label-rosetta"></label>
+        <input asp-for="BrandNameEn" class="form-control form-control-rosetta" />
+        <span asp-validation-for="BrandNameEn" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="BrandNameAr" class="form-label-rosetta"></label>
+        <input asp-for="BrandNameAr" class="form-control form-control-rosetta" dir="rtl" />
+        <span asp-validation-for="BrandNameAr" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Strength" class="form-label-rosetta"></label>
+        <input asp-for="Strength" class="form-control form-control-rosetta" placeholder="e.g. 500mg" />
+        <span asp-validation-for="Strength" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DosageForm" class="form-label-rosetta"></label>
+        <input asp-for="DosageForm" class="form-control form-control-rosetta" placeholder="e.g. Tablets" />
+        <span asp-validation-for="DosageForm" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PackSize" class="form-label-rosetta"></label>
+        <input asp-for="PackSize" class="form-control form-control-rosetta" placeholder="e.g. 24 Tablets" />
+        <span asp-validation-for="PackSize" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="SKU" class="form-label-rosetta"></label>
+        <input asp-for="SKU" class="form-control form-control-rosetta" />
+        <span asp-validation-for="SKU" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Price" class="form-label-rosetta"></label>
+        <input asp-for="Price" type="number" step="0.01" min="0" class="form-control form-control-rosetta" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="StockQuantity" class="form-label-rosetta"></label>
+        <input asp-for="StockQuantity" type="number" min="0" class="form-control form-control-rosetta" />
+        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+        <div class="form-text">Above 0 = shown as In Stock</div>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label-rosetta" for="imageFile">Product image (JPG, PNG or WEBP, max 2 MB)</label>
+        <div class="mb-2">
+            <img id="imagePreview" class="rs-med-img" style="max-width:320px" alt="Preview"
+                 src="@(string.IsNullOrEmpty(Model.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : Model.ImageUrl)" />
+        </div>
+        <input type="file" id="imageFile" name="imageFile" class="form-control form-control-rosetta"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+        @Html.ValidationMessage("imageFile", new { @class = "text-danger" })
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="form-check mt-2">
+                <input type="checkbox" class="form-check-input" id="removeImage" name="removeImage" value="true" />
+                <label class="form-check-label" for="removeImage">Remove current image</label>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.getElementById('imageFile')?.addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        var img = document.getElementById('imagePreview');
+        if (f && img) img.src = URL.createObjectURL(f);
+    });
+</script>

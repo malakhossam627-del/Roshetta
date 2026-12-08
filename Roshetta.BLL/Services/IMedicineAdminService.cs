@@ -1,4 +1,4 @@
-using Roshetta.BLL.ViewModels;
+﻿using Roshetta.BLL.ViewModels;
 
 namespace Roshetta.BLL.Services
 {
@@ -8,6 +8,7 @@ namespace Roshetta.BLL.Services
         Task<MedicineAdminDetailsViewModel?> GetByIdAsync(int id);
         Task<MedicineFormViewModel?> GetForEditAsync(int id);
         Task<int> CreateAsync(MedicineFormViewModel vm);
+        Task<(bool Success, string? Error)> CreateWithProductAsync(MedicineCreateViewModel vm);
         Task<bool> UpdateAsync(MedicineFormViewModel vm);
         Task<(bool Success, string? Error)> DeleteAsync(int id);
     }

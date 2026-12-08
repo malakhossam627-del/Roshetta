@@ -38,5 +38,10 @@ namespace Roshetta.BLL.ViewModels
         [StringLength(50)]
         [Display(Name = "Content version")]
         public string? ContentVersion { get; set; }
+
+        // Server-owned (filled from the DB, overwritten by the controller, never trusted from the form)
+        public int ProductCount { get; set; }
+        public int? SingleProductId { get; set; }
+        public string? ImageUrl { get; set; }
     }
 }

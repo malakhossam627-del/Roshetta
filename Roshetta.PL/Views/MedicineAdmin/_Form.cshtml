@@ -1,4 +1,4 @@
-@model Roshetta.BLL.ViewModels.MedicineFormViewModel
+﻿@model Roshetta.BLL.ViewModels.MedicineFormViewModel
 
 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 <input type="hidden" asp-for="MedicineId" />
@@ -56,4 +56,52 @@
         <input asp-for="ContentVersion" class="form-control form-control-rosetta" />
         <span asp-validation-for="ContentVersion" class="text-danger"></span>
     </div>
+
+    @if (Model.MedicineId > 0)
+    {
+        <div class="col-12">
+            @if (Model.SingleProductId.HasValue)
+            {
+                <div class="mb-2"><a asp-controller="ProductAdmin" asp-action="Edit" asp-route-id="@Model.SingleProductId" class="btn-rosetta-outline">Edit product details (price, stock)</a></div><label class="form-label-rosetta" for="imageFile">Product image (JPG, PNG or WEBP, max 2 MB)</label>
+                <div class="mb-2">
+                    <img id="imagePreview" class="rs-med-img" style="max-width:320px" alt="Preview"
+                         src="@(string.IsNullOrEmpty(Model.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : Model.ImageUrl)" />
+                </div>
+                <input type="file" id="imageFile" name="imageFile" class="form-control form-control-rosetta"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                @Html.ValidationMessage("imageFile", new { @class = "text-danger" })
+
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <div class="form-check mt-2">
+                        <input type="checkbox" class="form-check-input" id="removeImage" name="removeImage" value="true" />
+                        <label class="form-check-label" for="removeImage">Remove current image</label>
+                    </div>
+                }
+
+                <script>
+                    document.getElementById('imageFile')?.addEventListener('change', function () {
+                        var f = this.files && this.files[0];
+                        var img = document.getElementById('imagePreview');
+                        if (f && img) img.src = URL.createObjectURL(f);
+                    });
+                </script>
+            }
+            else if (Model.ProductCount == 0)
+            {
+                <div class="alert alert-info mb-0">
+                    This medicine has no products yet.
+                    <a asp-controller="ProductAdmin" asp-action="Create" asp-route-medicineId="@Model.MedicineId">Add a product</a>
+                    to upload an image.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    This medicine has @Model.ProductCount products, each with its own image.
+                    <a asp-controller="ProductAdmin" asp-action="Index" asp-route-medicineId="@Model.MedicineId">Manage products</a>
+                </div>
+            }
+        </div>
+    }
 </div>

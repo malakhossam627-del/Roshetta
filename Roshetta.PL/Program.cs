@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
 using Rosetta.DAL.Data.Seed;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -42,6 +42,8 @@ namespace Roshetta.PL
             // Medicine Catalogue (Mahmoud)
             builder.Services.AddScoped<ICatalogService, CatalogService>();
             builder.Services.AddScoped<IMedicineAdminService, MedicineAdminService>();
+            builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
+            builder.Services.AddScoped<IProductImageStorage, ProductImageStorage>();
 
             // Authentication & User Management (Malak)
             builder.Services.AddScoped<IAuthService, AuthService>();
@@ -115,3 +117,4 @@ namespace Roshetta.PL
         }
     }
 }
+

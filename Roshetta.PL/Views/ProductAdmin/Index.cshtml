@@ -1,0 +1,75 @@
+@model Roshetta.BLL.ViewModels.ProductAdminListViewModel
+
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="container my-4 rs-admin">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="rs-title mb-0">Products</h2>
+            <span class="text-muted">@Model.MedicineName</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="MedicineAdmin" asp-action="Index" class="btn-rosetta-outline">Back to medicines</a>
+            <a asp-action="Create" asp-route-medicineId="@Model.MedicineId" class="btn-rosetta-success">+ Add product</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Items.Any())
+    {
+        <div class="rosetta-card p-3">No products yet for this medicine.</div>
+    }
+    else
+    {
+        <div class="rosetta-card p-2">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Brand</th>
+                            <th>Form</th>
+                            <th>SKU</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <img class="rs-thumb" alt="@p.BrandNameEn"
+                                         src="@(string.IsNullOrEmpty(p.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : p.ImageUrl)" />
+                                </td>
+                                <td>
+                                    @p.BrandNameEn
+                                    <div class="text-muted small">@p.BrandNameAr</div>
+                                </td>
+                                <td>@p.Strength @p.DosageForm @(string.IsNullOrEmpty(p.PackSize) ? "" : "- " + p.PackSize)</td>
+                                <td>@p.SKU</td>
+                                <td>
+                                    <span class="rosetta-badge @(p.IsActive ? "badge-status-delivered" : "badge-status-cancelled")">@(p.IsActive ? "Active" : "Hidden")</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Edit" asp-route-id="@p.ProductId" class="btn-rosetta-secondary">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@p.ProductId" class="btn-rosetta-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

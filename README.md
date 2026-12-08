@@ -2,84 +2,177 @@
 
 # Roshetta
 
-**Smart Online Pharmacy & Medication Management**
+**Smart online pharmacy and medication management**
 
-An ASP.NET Core MVC web application that combines an online pharmacy, personal medication plans with reminders, and a pharmacist-reviewed AI assistant with drug-interaction checking.
-
-
+An ASP.NET Core MVC (.NET 10) application that brings pharmacy shopping, personal medication plans with reminders, and a pharmacist-reviewed medication safety assistant into one place.
 
 </div>
 
 ---
 
-## Table of contents
+## Contents
 
 1. [Overview](#overview)
-2. [Team and modules](#team-and-modules)
-3. [Architecture](#architecture)
-4. [Tech stack](#tech-stack)
-5. [Getting started](#getting-started)
-6. [Module 6: AI Assistant & Medication Safety](#module-6-ai-assistant--medication-safety)
-7. [Project structure](#project-structure)
-8. [Team workflow](#team-workflow)
-9. [Known limitations](#known-limitations)
-10. [Disclaimer](#disclaimer)
+2. [Screenshots](#screenshots)
+3. [Project status](#project-status)
+4. [Features](#features)
+5. [Tech stack](#tech-stack)
+6. [Architecture](#architecture)
+7. [Repository layout](#repository-layout)
+8. [Getting started](#getting-started)
+9. [Configuration](#configuration)
+10. [Database](#database)
+11. [Demo data](#demo-data)
+12. [Branches and pull requests](#branches-and-pull-requests)
+13. [Team](#team)
+14. [Known limitations](#known-limitations)
+15. [License](#license)
 
 ---
 
 ## Overview
 
-Roshetta (Arabic for *prescription*) brings the everyday pharmacy journey into one application:
+Roshetta (Arabic for *prescription*) is a single ASP.NET Core MVC solution that models the everyday pharmacy journey: browse and order medicines from a partner pharmacy, keep track of a personal medication plan with dose reminders and refill alerts, check drug interactions, and ask an assistant that only answers from pharmacist-reviewed content.
 
-- **Browse and buy** medicines from partner pharmacies, with cart, checkout and order tracking.
-- **Manage medications** with plans, schedules, dose tracking, refill alerts and notifications.
-- **Stay safe** with an AI assistant that answers only from pharmacist-reviewed sources, an interaction checker, and a review queue where pharmacists handle risky conversations.
-- **Run the pharmacy** from a dashboard with inventory, order processing and medicine-content review.
+The application is one solution with three projects, one shared `RoshettaDbContext`, 41 tables, 22 controllers and 79 Razor views.
 
-The UI follows a single design system: dark-navy sidebar, mint background, rounded white cards (see `wwwroot/css/site.css`).
+- **Team:** six people, one module each, merged through pull requests.
+- **Program:** DEPI (Digital Egypt Pioneers Initiative), Full Stack .NET track.
+- **Language of the UI:** English, with Arabic medicine names and Arabic answers in the assistant.
 
+## Screenshots
 
-## Team and modules
+| Medicine catalogue | Medication plan |
+|---|---|
+| ![Medicine catalogue with search, filters and add to cart](docs/screenshots/01-catalogue.png) | ![Medication plan with daily doses marked taken or not taken](docs/screenshots/02-medication-plan.png) |
 
-Roshetta is built by a six-person team as part of the **DEPI Full Stack .NET** program. Each member owns one module end to end (controllers, services and Razor views).
+*Both screens are from the team's project presentation. The files live in `docs/screenshots/` next to this README, so the links resolve on GitHub.*
 
-| # | Owner | Module | Status |
-|---|---|---|---|
-| 1 | Malak Hossam | Authentication & User Management (account, profile, addresses, consent) | Merged |
-| 2 | Mahmoud Siam | Medicine Catalogue (catalog browsing, medicine administration) | In progress |
-| 3 | David Samir | Cart, Checkout & Customer Orders | In progress (cart merged) |
-| 4 | Nourhan Gamal | Pharmacy Dashboard & Inventory (dashboard, inventory, pharmacist orders, medicine review) | Merged |
-| 5 | Yahya Elwakeel | Medication Plans & Reminders (plans, schedules, dose events, refill alerts, notifications) | Merged |
-| 6 | Fady Maged | AI Assistant & Medication Safety (assistant, interaction checker, knowledge base, safety flags) | Merged |
+## Project status
 
-*Status as of the last update of this file; see the pull-request list for the latest.*
+| # | Module | Owner | Routes | State |
+|---|---|---|---|---|
+| 1 | Authentication and user management (account, profile, addresses, consent) | Malak Hossam | `/Account`, `/Profile`, `/Address`, `/Consent` | Merged |
+| 2 | Medicine catalogue and medicine administration | Mahmoud Siam | `/Catalog`, `/MedicineAdmin`, `/ProductAdmin` | Merged |
+| 3 | Cart, checkout and customer orders | David Salama | `/Cart`, `/Checkout`, `/Orders` | Cart merged; checkout and orders are on the `landing-page` branch, not merged yet |
+| 4 | Pharmacy dashboard and inventory (dashboard, stock, pharmacist orders, medicine review) | Nourhan Gamal | `/PharmacyDashboard`, `/Inventory`, `/PharmacistOrders`, `/MedicineReview` | Merged |
+| 5 | Medication plans and reminders (plans, schedules, doses, refill alerts, notifications) | Yahya Elwakeel | `/MedicationPlans`, `/MedicationSchedules`, `/DoseEvents`, `/RefillAlerts`, `/Notifications` | Merged; service registration still to be switched on in `Program.cs` |
+| 6 | AI assistant and medication safety (assistant, interaction checker, knowledge base, safety flags) | Fady Maged | `/Assistant`, `/Interaction`, `/KnowledgeBase`, `/SafetyFlags` | Merged |
+
+## Features
+
+### Accounts, profile and consent
+
+- Register, login and logout with cookie authentication. Passwords are hashed with ASP.NET Core `PasswordHasher<AppUser>`, never stored in plain text.
+- Every new account gets the `Customer` role. Roles are written into the auth cookie as role claims, so `[Authorize]` and `IsInRole` work without another database round trip.
+- Profile view and edit, saved delivery addresses with a default address, and consent records that can be granted and withdrawn.
+- Routes: `/Account/Register`, `/Account/Login`, `/Account/Logout`, `/Profile`, `/Address`, `/Consent`.
+
+### Catalogue
+
+- Browse medicines with brand, pack size, price and stock per pharmacy; search in English and Arabic; a details page with intended use, side effects, warnings and prescription type.
+- Administration screens for medicines and products (create, edit, delete) and stock and price editing per pharmacy.
+- Product images are uploaded to `wwwroot/images/medicines/uploads/`, and a linker matches seeded product images by SKU or brand-name slug.
+- Routes: `/Catalog`, `/Catalog/Search`, `/Catalog/Details/{id}`, `/MedicineAdmin`, `/ProductAdmin`, `/Inventory`.
+
+### Cart
+
+- Add to cart, change quantity, remove a line, clear the cart. The cart count is kept in sync in the sidebar and the top bar through `/Cart/Count`.
+- Routes: `/Cart`, `/Cart/Add`, `/Cart/UpdateQuantity`, `/Cart/Remove`, `/Cart/Clear`.
+
+### Checkout and orders
+
+- The business layer and the data model are in place: `OrderService` (`PlaceOrderAsync`, `GetUserOrdersAsync`, `GetOrderDetailsAsync`, `GetOrderTrackingAsync`, `ReorderAsync`), `CheckoutDto`, `OrderSummaryDto`, `OrderDetailsDto`, `OrderTrackingDto`, and the `CUSTOMER_ORDER`, `ORDER_ITEM`, `PAYMENT`, `ORDER_STATUS_HISTORY` and `RX_UPLOAD` tables.
+- The customer-facing controllers and views (`CheckoutController`, `OrdersController`, order history, order details, tracking) are on the `landing-page` branch and are not merged yet. Until they are, `/Checkout` and `/Orders` are not available on `main`.
+
+### Pharmacy operations
+
+- Dashboard with order, stock and review counters.
+- Pharmacist order queue with prescription review: approve or reject an uploaded prescription, then move the order through its statuses.
+- Medicine content review: a pharmacist approves or rejects the content of a medicine record before it is shown as approved.
+
+### Medication plans and reminders
+
+- Medication plans with plan items, schedules (times of day and weekdays), dose events that can be marked taken, skipped or snoozed, refill alerts, and an in-app notification list.
+- Notifications are rows in the `NOTIFICATION` table, created when a schedule or a refill alert is set up, and read when the user opens `/Notifications`. There is no background scheduler and no email or push delivery.
+- Services are registered by the `AddMedicationModule()` extension in `Roshetta.BLL/DependencyInjection/MedicationModule.cs`.
+
+### AI assistant and medication safety
+
+- **Assistant:** retrieval-based, not generative. It answers only from published knowledge-base chunks and the approved interaction ruleset, and every answer carries numbered citations. English and Arabic (right to left) are supported, conversations are stored and can be reopened from the history page. When it finds nothing, it says so and refers the user to a pharmacist.
+- **Interaction checker:** pick at least two medicines (from the active plan plus a searchable catalogue in English and Arabic) and get findings colour-coded by the highest severity (Minor, Moderate, Major, Contraindicated), each with effect, recommended action and source. Every check stores the ruleset version and a snapshot of the findings, so it can be audited later.
+- **Safety screening:** a rule-based screener runs on every message in both languages and creates a pharmacist review flag for emergency symptoms, overdose or self-harm, dose changes, pregnancy and breastfeeding, young children, requests for prescription-only medicines, and diagnosis requests. Emergency messages get emergency guidance only.
+- **Staff screens:** knowledge base (list, search, create, edit, publish; editing a published document returns it to Draft and cited text is locked) and the safety-flag review queue with full conversation context.
+- Routes: `/Assistant`, `/Assistant/History`, `/Interaction/Check`, `/Interaction/Result/{id}`, `/Interaction/History`, `/KnowledgeBase`, `/SafetyFlags`.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language and runtime | C#, .NET 10 (`net10.0`) |
+| Web framework | ASP.NET Core MVC with Razor views |
+| Data access | Entity Framework Core 10.0.15 (SQL Server provider, InMemory provider for demos) |
+| Authentication | ASP.NET Core cookie authentication, role claims, `PasswordHasher<AppUser>` |
+| Frontend | Razor, Bootstrap 5.3.3 and Bootstrap Icons, jQuery with jQuery Validation (vendored in `wwwroot/lib`), Figtree and Grand Hotel fonts, custom theme in `wwwroot/css` |
+| Solution | `Roshetta.slnx` with three projects |
+| Tooling | Git, GitHub pull requests, Visual Studio or VS Code |
 
 ## Architecture
 
-A classic three-layer solution with one shared database context.
+A classic three-layer solution over one shared database context. Business logic lives in services behind interfaces; controllers only handle requests and call services; entities, Fluent API configurations and the `DbContext` live in the data project.
 
 ```mermaid
 flowchart LR
-    PL["Roshetta.PL<br/>Controllers · Razor Views · wwwroot"] --> BLL["Roshetta.BLL<br/>Services · DTOs · Seeders"]
-    BLL --> DAL["Rosetta.DAL<br/>Entities · EF Core · Migrations"]
+    PL["Roshetta.PL<br/>Controllers, Razor views, wwwroot, Program.cs"] --> BLL["Roshetta.BLL<br/>Services, DTOs, ViewModels, seeders"]
+    BLL --> DAL["Rosetta.DAL<br/>Entities, configurations, DbContext, migrations"]
     DAL --> DB[("InMemory (default)<br/>or SQL Server")]
 ```
 
 | Project | Responsibility |
 |---|---|
-| `Roshetta.PL` | Presentation: MVC controllers (thin), Razor views, static assets, `Program.cs`. |
-| `Roshetta.BLL` | Business logic: services behind interfaces, DTOs, demo-data seeders. |
-| `Rosetta.DAL` | Data access: entities, Fluent API configurations, `RoshettaDbContext`, migrations. |
+| `Roshetta.PL` | Presentation layer: MVC controllers, Razor views, static assets, `Program.cs` (composition root and startup seeding), web-layer helpers in `Services/`. |
+| `Roshetta.BLL` | Business layer: service interfaces and implementations, DTOs, view models, demo-data seeders, and DI extensions such as `AddSafetyModule()` and `AddMedicationModule()`. |
+| `Rosetta.DAL` | Data layer: entities grouped by domain, Fluent API configurations, `RoshettaDbContext`, EF Core migrations. The project and namespace are spelled `Rosetta` (one *t*) and `Entites`; keep that spelling when adding files. |
 
-Rules the team follows: business logic lives in services, controllers only handle requests, shared files (`Program.cs`, `DbContext`, `_Layout.cshtml`) change only by agreement.
+Rules the team follows:
 
-## Tech stack
+- Business logic in services, not in controllers or views.
+- One feature branch per member, merged through a pull request, never pushed straight to `main`.
+- Shared files (`Program.cs`, `RoshettaDbContext`, `_Layout.cshtml`, `site.css`) change only by agreement, and the change is described in the pull request.
+- Not every action needs a view: `Add`, `Delete`, `Approve`, `MarkTaken` and similar are POST actions that redirect back.
 
-- **Backend:** C#, .NET 10, ASP.NET Core MVC, Entity Framework Core
-- **Database:** EF Core InMemory for zero-setup demos; SQL Server optional
-- **Auth:** cookie authentication with role claims
-- **Frontend:** Razor, Bootstrap 5, Bootstrap Icons, jQuery, Figtree + Grand Hotel fonts
-- **Tooling:** Git feature branches and pull requests
+## Repository layout
+
+```text
+Roshetta/
+├─ Roshetta.PL/                     # Presentation layer
+│  ├─ Controllers/                  # 22 MVC controllers and 2 shared base controllers
+│  ├─ Views/                        # Razor views, one folder per controller, plus Shared/
+│  ├─ Services/                     # CurrentUserService, SafetyAccess, product image storage
+│  ├─ Models/                       # ErrorViewModel
+│  ├─ wwwroot/                      # css/, js/, images/, lib/ (Bootstrap, jQuery)
+│  ├─ appsettings.json              # Logging, connection string, ForceSqlServer
+│  └─ Program.cs                    # Composition root, EnsureCreated and seeding
+├─ Roshetta.BLL/                    # Business layer
+│  ├─ Services/                     # Interfaces and implementations, Medication/, Safety/
+│  ├─ Services/DataSeeder/          # DemoDataSeeder, PharmacyModuleSeeder
+│  ├─ DTOs/                         # Auth, profile, address, cart, checkout, order, safety DTOs
+│  ├─ ViewModels/                   # Medication module view models
+│  └─ DependencyInjection/          # MedicationModule (AddMedicationModule)
+├─ Rosetta.DAL/                     # Data layer
+│  ├─ Entites/                      # Entities by domain: Core, Catalog, Cart, Order, Pharmacy, Plan, ...
+│  ├─ Data/Configurations/          # Fluent API mappings
+│  ├─ Data/Contexts/                # RoshettaDbContext (41 DbSets)
+│  ├─ Data/Seed/                    # CatalogSeeder
+│  └─ Migrations/                   # EF Core migrations
+├─ docs/screenshots/                # README screenshots
+├─ Scripts/                         # SQL helper scripts
+├─ Directory.Build.props
+├─ nuget.config
+├─ Roshetta.slnx
+├─ INTEGRATION.md                   # Integration notes for the safety module
+└─ README.md
+```
 
 ## Getting started
 
@@ -87,6 +180,7 @@ Rules the team follows: business logic lives in services, controllers only handl
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) (`dotnet --version` should print `10.x`)
 - Git
+- Optional: SQL Server (LocalDB, Express or full) if you want to run against a real database instead of the in-memory one
 
 ### Run locally
 
@@ -96,112 +190,95 @@ cd Roshetta
 dotnet run --project Roshetta.PL
 ```
 
-Open **http://localhost:5292** (HTTPS profile: `https://localhost:7135`).
+Then open **http://localhost:5292** (HTTPS profile: **https://localhost:7135**).
 
-No database setup is needed. By default the app uses an in-memory database and seeds demo data on startup (demo customer, medicines, products, pharmacy data, and the Module 6 knowledge base and interaction rules).
+No database setup is required. By default the app uses the EF Core in-memory provider, creates the schema on startup and seeds demo data, so the first run works on Windows, macOS and Linux.
 
-### Use SQL Server instead (optional)
+### First account
 
-Set `ForceSqlServer` to `true` in `appsettings.json` (or set the environment variable `FORCE_SQL_SERVER=true`) and adjust `ConnectionStrings:DefaultConnection`. The schema is created and seeded on first start.
+The seeded demo customer has no password, so create your own account:
 
-### Demo mode
+1. Open `/Account/Register` and register with any email and a password of at least 8 characters.
+2. The new account gets the `Customer` role and is signed in automatically.
+3. Use that account for the cart, plans, notifications and the assistant.
 
-Pages that need a user fall back to the seeded demo customer when nobody is signed in. Pharmacist/admin screens (knowledge base, safety flags) are open without login **only in the Development environment**; in any other environment they require the `Pharmacist` or `Admin` role.
+## Configuration
 
-## Module 6: AI Assistant & Medication Safety
+| Key | File or source | Default | What it does |
+|---|---|---|---|
+| `ConnectionStrings:DefaultConnection` | `Roshetta.PL/appsettings.json` | `Data Source=.;Initial Catalog=RoshettaDB;Integrated Security=True;Trust Server Certificate=True;` | SQL Server connection used when SQL Server is switched on. |
+| `ForceSqlServer` | `Roshetta.PL/appsettings.json` | `false` | `true` uses SQL Server instead of the in-memory provider. |
+| `FORCE_SQL_SERVER` | environment variable | unset | Same switch as `ForceSqlServer`, for containers and CI. |
+| `ASPNETCORE_ENVIRONMENT` | `Properties/launchSettings.json` | `Development` | In Development, the safety module's staff screens stay open when nobody is signed in (see `Roshetta.PL/Services/SafetyAccess.cs`). In any other environment they need the `Pharmacist` or `Admin` role. |
 
-Owner: **Fady Maged**. Routes: `/Assistant`, `/Interaction/Check`, `/KnowledgeBase`, `/SafetyFlags`.
+`appsettings.json` holds no secrets. The default connection string uses Windows integrated security, and the in-memory provider is used unless SQL Server is switched on explicitly.
 
-### Pages and features
+## Database
 
-| Page | Route | What it does |
+- 41 tables, grouped by domain: `APP_USER`, `APP_ROLE`, `USER_ROLE`, `ADDRESS`, `CONSENT_RECORD`, `AUDIT_LOG` (core), `MEDICINE`, `INGREDIENT`, `MEDICINE_INGREDIENT`, `PRODUCT` (catalogue), `CART`, `CART_ITEM` (cart), `CUSTOMER_ORDER`, `ORDER_ITEM`, `ORDER_STATUS_HISTORY`, `PAYMENT`, `RX_UPLOAD` (orders), `PHARMACY`, `PHARMACY_STAFF`, `INVENTORY` (pharmacy), `MEDICATION_PLAN`, `PLAN_ITEM`, `MEDICATION_SCHEDULE`, `SCHEDULE_TIME`, `SCHEDULE_WEEKDAY`, `DOSE_EVENT`, `REFILL_ALERT`, `NOTIFICATION` (plans and reminders), `CONVERSATION`, `MESSAGE`, `MESSAGE_CITATION`, `MESSAGE_FEEDBACK`, `KB_DOCUMENT`, `KB_CHUNK`, `INTERACTION_RULESET`, `INTERACTION`, `INTERACTION_CHECK`, `INTERACTION_CHECK_ITEM`, `CHECK_ITEM_INGREDIENT`, `INTERACTION_CHECK_RESULT`, `SAFETY_FLAG` (assistant and safety).
+- Three migrations: `CreateDB`, `AddPasswordHashToAppUser`, `AddProductImageUrl`.
+- Startup calls `Database.EnsureCreated()` and then the seeders, so migrations are not applied automatically. The migrations are kept for reference and for teams that prefer `dotnet ef database update` on SQL Server.
+- To run on SQL Server: set `ForceSqlServer` to `true` (or `FORCE_SQL_SERVER=true`) and adjust `ConnectionStrings:DefaultConnection`. The schema and the demo data are created on the first start.
+
+## Demo data
+
+Seeded on startup, and only when the matching table is empty:
+
+- one pharmacy (`Roshetta Central Pharmacy - Zamalek`), six medicines with products and inventory, a demo customer, and a default delivery address;
+- catalogue demo data from `CatalogSeeder` if the medicine table is still empty;
+- pharmacy module data (staff, extra inventory) from `PharmacyModuleSeeder`;
+- published knowledge-base documents and the interaction ruleset from `SafetyModuleSeeder`.
+
+All medical content in the seeders is demonstration data. It has not been clinically validated.
+
+## Branches and pull requests
+
+Work happens on feature branches and reaches `main` only through a pull request.
+
+| Branch | Owner | Content |
 |---|---|---|
-| **AI Assistant** | `/Assistant` | Chat without page reloads, suggested questions, **numbered source citations**, English and Arabic (RTL) support, "flagged for pharmacist review" indicator, emergency banner. |
-| **My chats** | `/Assistant/History` | All earlier conversations with last activity and message count; reopen any of them. |
-| **Interaction checker** | `/Interaction/Check` | Pick medicines from your active plan plus any other medicine (searchable in English and Arabic); needs at least two. |
-| **Interaction result** | `/Interaction/Result/{id}` | Colour-coded banner by highest severity (Minor, Moderate, Major, Contraindicated), medicines with their active ingredients, one card per finding with effect, recommended action and source. |
-| **My checks** | `/Interaction/History` | Every check you ran, newest first. |
-| **Knowledge base** *(staff)* | `/KnowledgeBase` | List, search, filter (Published / Draft), create, edit, view and **publish** documents. Paragraphs become citable chunks. |
-| **Safety flags** *(staff)* | `/SafetyFlags` | Review queue with Open / Resolved / Dismissed counters, severity filter, full conversation context with the flagged message highlighted, and a review form. |
+| `main` | shared | Current integration point. |
+| `feature/auth-module` | Malak Hossam | Account, profile, addresses, consent. Merged. |
+| `feature/mahmoud-medicine-catalog` | Mahmoud Siam | Catalogue, medicine and product admin. Merged. |
+| `nourhan-pharmacy` | Nourhan Gamal | Pharmacy dashboard, inventory, pharmacist orders, medicine review. Merged. |
+| `Yahya-Elwakeel` | Yahya Elwakeel | Medication plans and reminders. Merged. |
+| `feature/module6-ai-safety` | Fady Maged | AI assistant and medication safety. Merged. |
+| `landing-page` | Nourhan Gamal | Landing page, compact login and register, checkout and orders screens, real logout. Not merged yet. |
+| `david` | David Salama | Sidebar links and the dynamic user name in the layout. Merged. |
 
-### How the assistant stays safe
+## Team
 
-1. **No generated medical advice.** The assistant is retrieval-based: it quotes only **published, pharmacist-approved** knowledge-base chunks and the **approved interaction ruleset**, always with citations. If it finds nothing, it says so and refers the user to a pharmacist.
-2. **Rule-based screening** of every message (English and Arabic) creates a flag for a pharmacist:
-
-   | Trigger | Severity | Behaviour |
-   |---|---|---|
-   | Emergency symptoms, overdose, self-harm | High | Replies with emergency guidance (ambulance **123**) only |
-   | Changing, stopping or doubling a dose | Medium | Refuses to advise, refers to doctor/pharmacist |
-   | Pregnancy, breastfeeding, young children | Medium | Adds a caution, refers to a professional |
-   | Obtaining Rx medicines without a prescription | Medium | States the prescription requirement |
-   | Asking for a diagnosis | Low | States it cannot diagnose |
-   | Major or contraindicated drug interaction found in chat | High | Reports it and links the check to the flag |
-
-3. **Interaction checks are explainable and auditable.** Each check stores the ruleset version, the medicines, their ingredients, and a snapshot of every finding. "No interactions found" is always shown with a reminder that it does not guarantee safety.
-4. **Content governance.** Editing a published document sends it back to Draft for review. Text that has already been cited by an answer is locked. Publishing and flag reviews are written to the audit log.
-
-### Try it
-
-Ask the assistant:
-
-- `Can I take ibuprofen with warfarin?` returns a Major interaction and creates a flag.
-- `What should I do if I miss a dose?` returns knowledge-base content with a citation.
-- `How much should I take if I miss a dose?` triggers the dosage-advice flag.
-- `chest pain` returns the emergency reply.
-- `هل الباراسيتامول آمن مع أدوية البرد؟` returns the Arabic knowledge-base answer.
-
-### Design notes
-
-- `AssistantService` is the single place to plug in a language model later; the screening, citations and flagging stay in front of it.
-- `InteractionCheckItem.PlanItemId` is nullable so medicines that are not in a plan can be checked.
-- Seeded interaction rules and knowledge-base texts are **demo content** for the prototype.
-
-## Project structure
-
-```text
-Roshetta/
-├─ Roshetta.PL/                 # Presentation layer
-│  ├─ Controllers/              # Thin MVC controllers
-│  ├─ Views/                    # Razor views (one folder per controller) + Shared/
-│  ├─ Services/                 # Web-layer helpers (current user, access rules)
-│  ├─ wwwroot/                  # site.css design system, module CSS, JS, images
-│  └─ Program.cs                # Composition root and seeding
-├─ Roshetta.BLL/                # Business layer
-│  ├─ Services/                 # Interfaces, implementations, Medication/, Safety/
-│  ├─ DTOs/                     # View and transfer models (DTOs/Safety/ for Module 6)
-│  └─ Services/DataSeeder/      # Demo data
-├─ Rosetta.DAL/                 # Data layer
-│  ├─ Entites/                  # Entities grouped by domain
-│  ├─ Data/Configurations/      # Fluent API mappings
-│  ├─ Data/Contexts/            # RoshettaDbContext
-│  └─ Migrations/
-├─ Scripts/                     # SQL helper scripts
-└─ Roshetta.slnx
-```
-
-## Team workflow
-
-- One feature branch per member, merged through **pull requests** (never directly to `main`).
-- Keep controllers thin; put logic in services.
-- Do not change `Program.cs`, `RoshettaDbContext` or `_Layout.cshtml` without agreement; list such changes in the pull-request description.
-- Not every action needs a view: `Add`, `Delete`, `Approve`, `MarkTaken` and similar are POST actions that redirect.
+| Member | GitHub | Module |
+|---|---|---|
+| Malak Hossam | [@malakhossam627-del](https://github.com/malakhossam627-del) | Authentication and user management |
+| Mahmoud Siam | [@mahmoudsiam154](https://github.com/mahmoudsiam154) | Medicine catalogue and administration |
+| David Salama | [@davidsamir22](https://github.com/davidsamir22) | Cart, checkout and customer orders |
+| Nourhan Gamal | [@jumanagamal153-tech](https://github.com/jumanagamal153-tech) | Pharmacy dashboard, inventory and medicine review |
+| Yahya Elwakeel | [@YahyaElwakeel](https://github.com/YahyaElwakeel) | Medication plans and reminders |
+| Fady Maged | [@Fady-Maged-1](https://github.com/Fady-Maged-1) | AI assistant and medication safety |
 
 ## Known limitations
 
-- The assistant is not backed by a language model; it only answers what the reviewed knowledge base covers.
-- Medical content (knowledge base, interaction rules) is demonstration data and has not been clinically validated.
-- Some modules are still being merged (see the status column above).
-- No automated test project yet.
+- The assistant is not backed by a language model. It answers only what the reviewed knowledge base and the interaction ruleset cover.
+- Medical content (knowledge base, interaction rules, seeded medicines) is demonstration data and has not been clinically validated.
+- Reminders are in-app only. There is no background job, email or push delivery yet.
+- Checkout and the customer order screens are still on the `landing-page` branch.
+- No Pharmacist or Admin account is seeded, so the staff screens rely on the Development fallback until one exists.
+- There is no automated test project and no CI workflow yet.
+- The data project is spelled `Rosetta.DAL` and `Entites`. The spelling is historical and is kept so existing namespaces and migrations stay valid.
 
 ## Disclaimer
 
-Roshetta is an **educational project**. It does not provide medical advice, diagnosis or treatment. Always consult a licensed pharmacist or doctor, and call your local emergency number (Egypt: **123**) in an emergency.
+Roshetta is an educational project. It does not provide medical advice, diagnosis or treatment. Always consult a licensed pharmacist or doctor, and call your local emergency number (Egypt: **123**) in an emergency.
+
+## License
+
+This repository does not include a license file yet. Until one is added, the code is shared for the DEPI program and the team's own review, and reuse outside it should be agreed with the authors.
 
 ---
 
 <div align="center">
 
-Built with care by the Roshetta team · DEPI Full Stack .NET
+Built by the Roshetta team for the DEPI Full Stack .NET track
 
 </div>

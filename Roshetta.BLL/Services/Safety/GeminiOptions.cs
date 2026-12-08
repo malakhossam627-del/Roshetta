@@ -16,13 +16,16 @@ namespace Roshetta.BLL.Services.Safety
         /// <summary>Base endpoint; the model name and ":generateContent" are appended.</summary>
         public string Endpoint { get; set; } = "https://generativelanguage.googleapis.com/v1beta/models";
 
-        /// <summary>Gemini model id. Configurable so a newer model can be switched in from configuration.</summary>
-        public string Model { get; set; } = "gemini-2.5-flash";
+        /// <summary>
+        /// Gemini model id. Configurable so another model can be switched in from configuration;
+        /// gemini-3.5-flash gives longer answers than the default flash-lite at a slower speed.
+        /// </summary>
+        public string Model { get; set; } = "gemini-3.5-flash-lite";
 
         /// <summary>Seconds to wait for the model before falling back to the template answer.</summary>
         public int TimeoutSeconds { get; set; } = 20;
 
-        public int MaxOutputTokens { get; set; } = 800;
+        public int MaxOutputTokens { get; set; } = 2048;
 
         public double Temperature { get; set; } = 0.2;
 

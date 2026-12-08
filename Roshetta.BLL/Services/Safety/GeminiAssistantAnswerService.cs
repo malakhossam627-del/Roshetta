@@ -20,6 +20,8 @@ namespace Roshetta.BLL.Services.Safety
     {
         private const string ApiKeyHeader = "x-goog-api-key";
         private const int MaxAnswerLength = 1200;
+        private const int MaxAttempts = 2;
+        private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(400);
 
         /// <summary>
         /// Defence in depth on top of the prompt. If the model still produces a dose instruction, a
@@ -79,58 +81,96 @@ namespace Roshetta.BLL.Services.Safety
             timeout.CancelAfter(_options.RequestTimeout);
 
             var stopwatch = Stopwatch.StartNew();
-            try
+            var body = BuildRequestBody(request);
+
+            for (var attempt = 1; attempt <= MaxAttempts; attempt++)
             {
-                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, BuildUrl());
-                httpRequest.Headers.TryAddWithoutValidation(ApiKeyHeader, _options.ApiKey);
-                httpRequest.Content = new StringContent(BuildRequestBody(request), Encoding.UTF8, "application/json");
-
-                using var response = await _http.SendAsync(httpRequest, HttpCompletionOption.ResponseContentRead, timeout.Token);
-                var payload = await response.Content.ReadAsStringAsync(timeout.Token);
-
-                if (!response.IsSuccessStatusCode)
+                HttpResponseMessage? response = null;
+                try
                 {
-                    _logger.LogWarning(
-                        "Gemini answered {Status} in {Elapsed} ms; using the template composer. Body: {Body}",
-                        (int)response.StatusCode, stopwatch.ElapsedMilliseconds, Shorten(payload));
-                    return null;
+                    using var httpRequest = new HttpRequestMessage(HttpMethod.Post, BuildUrl());
+                    httpRequest.Headers.TryAddWithoutValidation(ApiKeyHeader, _options.ApiKey);
+                    httpRequest.Content = new StringContent(body, Encoding.UTF8, "application/json");
+
+                    response = await _http.SendAsync(httpRequest, HttpCompletionOption.ResponseContentRead, timeout.Token);
+                    var payload = await response.Content.ReadAsStringAsync(timeout.Token);
+
+                    // Gemini returns 429/503 under load. One quick retry keeps a live demo on the model instead
+                    // of dropping to the template, without ever holding the page open for long.
+                    if (IsTransient(response.StatusCode) && attempt < MaxAttempts)
+                    {
+                        _logger.LogWarning("Gemini answered {Status} in {Elapsed} ms; retrying once.",
+                            (int)response.StatusCode, stopwatch.ElapsedMilliseconds);
+                        response.Dispose();
+                        response = null;
+                        await Task.Delay(RetryDelay, timeout.Token);
+                        continue;
+                    }
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning(
+                            "Gemini answered {Status} in {Elapsed} ms; using the template composer. Body: {Body}",
+                            (int)response.StatusCode, stopwatch.ElapsedMilliseconds, Shorten(payload));
+                        return null;
+                    }
+
+                    var answer = ReadAnswer(payload, request);
+                    if (answer == null)
+                    {
+                        _logger.LogWarning("Gemini returned no usable answer in {Elapsed} ms; using the template composer.",
+                            stopwatch.ElapsedMilliseconds);
+                        return null;
+                    }
+
+                    var unsafeRule = FirstUnsafeRule(answer.Text);
+                    if (unsafeRule > 0)
+                    {
+                        // The rule number is safe to log; the answer text is not, it can carry the user's question.
+                        _logger.LogWarning(
+                            "Gemini answer rejected by safety post-check rule {Rule} in {Elapsed} ms; using the template composer.",
+                            unsafeRule, stopwatch.ElapsedMilliseconds);
+                        return null;
+                    }
+
+                    _logger.LogInformation(
+                        "Assistant answered with Gemini model {Model} from {Sources} excerpt(s) in {Elapsed} ms.",
+                        _options.Model, answer.UsedSourceOrders.Count, stopwatch.ElapsedMilliseconds);
+                    return answer;
                 }
-
-                var answer = ReadAnswer(payload, request);
-                if (answer == null)
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
-                    _logger.LogWarning("Gemini returned no usable answer in {Elapsed} ms; using the template composer.",
+                    _logger.LogWarning("Gemini timed out after {Elapsed} ms; using the template composer.",
                         stopwatch.ElapsedMilliseconds);
                     return null;
                 }
-
-                var unsafeRule = FirstUnsafeRule(answer.Text);
-                if (unsafeRule > 0)
+                catch (HttpRequestException ex) when (attempt < MaxAttempts)
                 {
-                    // The rule number is safe to log; the answer text is not, it can carry the user's question.
-                    _logger.LogWarning(
-                        "Gemini answer rejected by safety post-check rule {Rule} in {Elapsed} ms; using the template composer.",
-                        unsafeRule, stopwatch.ElapsedMilliseconds);
+                    _logger.LogWarning("Gemini call failed ({Message}); retrying once.", ex.Message);
+                    await Task.Delay(RetryDelay, ct);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Gemini call failed; using the template composer.");
                     return null;
                 }
+                finally
+                {
+                    response?.Dispose();
+                }
+            }
 
-                _logger.LogInformation(
-                    "Assistant answered with Gemini model {Model} from {Sources} excerpt(s) in {Elapsed} ms.",
-                    _options.Model, answer.UsedSourceOrders.Count, stopwatch.ElapsedMilliseconds);
-                return answer;
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-            {
-                _logger.LogWarning("Gemini timed out after {Elapsed} ms; using the template composer.",
-                    stopwatch.ElapsedMilliseconds);
-                return null;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Gemini call failed; using the template composer.");
-                return null;
-            }
+            _logger.LogWarning("Gemini was still unavailable after {Attempts} attempts; using the template composer.",
+                MaxAttempts);
+            return null;
         }
+
+        private static bool IsTransient(System.Net.HttpStatusCode status) =>
+            status is System.Net.HttpStatusCode.TooManyRequests
+                or System.Net.HttpStatusCode.InternalServerError
+                or System.Net.HttpStatusCode.BadGateway
+                or System.Net.HttpStatusCode.ServiceUnavailable
+                or System.Net.HttpStatusCode.GatewayTimeout;
 
         // ------------------------------------------------------------------
         // Request

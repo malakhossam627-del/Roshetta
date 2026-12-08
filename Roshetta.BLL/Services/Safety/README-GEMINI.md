@@ -31,10 +31,10 @@ Non-secret settings live in the `Gemini` section of `Roshetta.PL/appsettings.jso
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `Enabled` | `true` | Set `false` to force the template composer. |
-| `Model` | `gemini-2.5-flash` | Any Gemini model that supports `generateContent`. |
+| `Model` | `gemini-3.5-flash-lite` | Any Gemini model that supports `generateContent`. `gemini-3.5-flash` gives longer answers but takes a few seconds more. |
 | `Endpoint` | `https://generativelanguage.googleapis.com/v1beta/models` | Base endpoint. |
-| `TimeoutSeconds` | `20` | After this the template answer is used instead. |
-| `MaxOutputTokens` | `800` | Cap on the model reply. |
+| `TimeoutSeconds` | `20` | After this the template answer is used instead. A 429/503 gets one quick retry first. |
+| `MaxOutputTokens` | `2048` | Cap on the model reply, generous because Gemini 3 models spend part of it thinking. |
 | `Temperature` | `0.2` | Low, so the wording stays close to the excerpts. |
 
 The API key is **never** in `appsettings.json`. Supply it through the environment:
@@ -63,6 +63,12 @@ underscore to `Gemini:ApiKey`. `GEMINI_API_KEY` is read as a fallback for conven
 
 Without a key the module still works: the assistant answers with the template composer, and the log
 shows `No Gemini API key configured; using the template composer.`
+
+## Model note
+
+`gemini-2.5-flash` is closed to new API keys ("no longer available to new users", Google points at
+`gemini-3.5-flash-lite`), so the default is `gemini-3.5-flash-lite`. Any model the key can see works:
+list them with `GET /v1beta/models` and put the id in `Gemini:Model`.
 
 ## Checking it by hand
 

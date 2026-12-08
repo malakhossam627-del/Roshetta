@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.NameEn;
 }
 
-<div class="container my-4">
+<div class="container my-4 rs-admin">
     <div class="d-flex gap-2 mb-3">
         <a asp-action="Index" class="btn-rosetta-outline">Back</a>
         <a asp-action="Edit" asp-route-id="@Model.MedicineId" class="btn-rosetta-secondary">Edit</a>
@@ -31,4 +31,5 @@
         <p class="mb-0">@(string.IsNullOrEmpty(Model.Warnings) ? "Not available." : Model.Warnings)</p>
     </div>
 </div>
+
 

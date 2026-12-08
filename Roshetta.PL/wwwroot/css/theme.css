@@ -121,3 +121,127 @@ body {
 }
 
 .rs-thumb { width: 56px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--soft-green); }
+
+/* ===== Neon & effects (Catalog + Admin only) ===== */
+.rs-catalog, .rs-admin {
+    --neon-g: 34, 197, 94;
+    --neon-c: 77, 182, 217;
+    --neon-r: 220, 38, 38;
+    position: relative;
+    isolation: isolate;
+}
+
+@keyframes rs-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, -18px); } }
+@keyframes rs-gradient-move { to { background-position: 200% center; } }
+@keyframes rs-neon-breathe {
+    0%, 100% { box-shadow: 0 0 10px rgba(var(--neon-g), .45), 0 0 22px rgba(var(--neon-g), .22); }
+    50%      { box-shadow: 0 0 16px rgba(var(--neon-g), .85), 0 0 36px rgba(var(--neon-g), .45); }
+}
+@keyframes rs-glow-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--neon-g), .45); }
+    50%      { box-shadow: 0 0 0 6px rgba(var(--neon-g), 0); }
+}
+
+/* glowing orbs behind the page content */
+.rs-catalog::before, .rs-admin::before,
+.rs-catalog::after,  .rs-admin::after {
+    content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+    filter: blur(12px); z-index: -1; pointer-events: none;
+    animation: rs-float 9s ease-in-out infinite;
+}
+.rs-catalog::before, .rs-admin::before { top: -30px; right: 0; background: radial-gradient(circle, rgba(var(--neon-g), .22), transparent 70%); }
+.rs-catalog::after,  .rs-admin::after  { bottom: 0; left: 0; background: radial-gradient(circle, rgba(var(--neon-c), .22), transparent 70%); animation-delay: -4s; }
+
+/* animated gradient title */
+.rs-catalog .rs-title, .rs-admin .rs-title {
+    background: linear-gradient(90deg, #1E3A8A, #0F6B8D, #22C55E, #1E3A8A);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: rs-gradient-move 6s linear infinite;
+}
+
+/* neon buttons */
+.rs-catalog [class*="btn-rosetta-"], .rs-admin [class*="btn-rosetta-"] {
+    position: relative; overflow: hidden;
+    transition: transform .15s ease, box-shadow .25s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+.rs-catalog [class*="btn-rosetta-"]::after, .rs-admin [class*="btn-rosetta-"]::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .6), transparent);
+    transform: skewX(-20deg); pointer-events: none;
+}
+.rs-catalog [class*="btn-rosetta-"]:hover::after, .rs-admin [class*="btn-rosetta-"]:hover::after {
+    left: 130%; transition: left .6s ease;
+}
+.rs-catalog [class*="btn-rosetta-"]:active, .rs-admin [class*="btn-rosetta-"]:active { transform: scale(.95); }
+
+.rs-catalog .btn-rosetta-success, .rs-admin .btn-rosetta-success {
+    box-shadow: 0 0 10px rgba(var(--neon-g), .45), 0 0 22px rgba(var(--neon-g), .22);
+}
+.rs-catalog .btn-rosetta-success:hover, .rs-admin .btn-rosetta-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 14px rgba(var(--neon-g), .9), 0 0 34px rgba(var(--neon-g), .55);
+}
+.rs-catalog button.btn-rosetta-success, .rs-admin button.btn-rosetta-success {
+    animation: rs-neon-breathe 2.6s ease-in-out infinite;
+}
+.rs-admin .btn-rosetta-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 14px rgba(var(--neon-c), .85), 0 0 30px rgba(var(--neon-c), .45);
+}
+.rs-admin .btn-rosetta-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 14px rgba(var(--neon-r), .8), 0 0 30px rgba(var(--neon-r), .4);
+}
+.rs-admin .btn-rosetta-outline:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 12px rgba(30, 58, 138, .25);
+}
+
+/* neon gradient border on card hover (catalogue grid) */
+.rs-catalog .row .rosetta-card { position: relative; }
+.rs-catalog .row .rosetta-card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+    background: linear-gradient(135deg, #22C55E, #4DB6D9, #1E3A8A);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity .3s ease; pointer-events: none;
+}
+.rs-catalog .row .rosetta-card:hover::before { opacity: 1; }
+.rs-catalog .row .rosetta-card:hover {
+    box-shadow: 0 14px 34px rgba(var(--neon-g), .22), 0 0 0 1px rgba(var(--neon-g), .25);
+}
+
+/* in-stock badge pulse, out-of-stock soft red glow */
+.rs-catalog .badge-status-delivered, .rs-admin .badge-status-delivered {
+    animation: rs-fade-in .6s ease .3s both, rs-glow-pulse 2.2s ease-in-out 1s infinite;
+}
+.rs-catalog .badge-status-cancelled, .rs-admin .badge-status-cancelled {
+    box-shadow: 0 0 10px rgba(var(--neon-r), .25);
+}
+
+/* inputs glow on focus */
+.rs-catalog .form-control:focus,
+.rs-admin .form-control:focus, .rs-admin .form-control-rosetta:focus, .rs-admin .form-select:focus {
+    border-color: #22C55E;
+    box-shadow: 0 0 0 3px rgba(var(--neon-g), .18), 0 0 16px rgba(var(--neon-g), .35);
+    outline: 0;
+}
+
+/* admin: forms, alerts, table rows, thumbnails */
+.rs-admin > .rosetta-card, .rs-admin > form.rosetta-card { animation: rs-fade-up .5s ease both; }
+.rs-admin .alert { animation: rs-fade-up .4s ease both; }
+.rs-admin tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #22C55E; }
+.rs-thumb { transition: transform .25s ease, box-shadow .25s ease; position: relative; }
+.rs-thumb:hover { transform: scale(1.7); z-index: 5; box-shadow: 0 8px 22px rgba(0, 0, 0, .25); }
+.rs-admin .rs-med-img { transition: box-shadow .3s ease; }
+.rs-admin .rs-med-img:hover { box-shadow: 0 0 22px rgba(var(--neon-c), .5); }
+
+@media (prefers-reduced-motion: reduce) {
+    .rs-catalog::before, .rs-catalog::after, .rs-admin::before, .rs-admin::after,
+    .rs-catalog [class*="btn-rosetta-"]::after, .rs-admin [class*="btn-rosetta-"]::after,
+    .rs-catalog .rs-title, .rs-admin .rs-title, .rs-catalog button, .rs-admin button {
+        animation: none !important; transition: none !important;
+    }
+}

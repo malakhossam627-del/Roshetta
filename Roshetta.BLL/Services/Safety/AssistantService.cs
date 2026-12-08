@@ -15,7 +15,8 @@ namespace Roshetta.BLL.Services.Safety
     ///
     /// The wording of the informative part can come from a model (see <see cref="IAssistantAnswerService"/>),
     /// but the safety text never does: the screener runs first, an emergency never reaches the model, the
-    /// model only sees reviewed excerpts, and if it fails for any reason the template composer answers instead.
+    /// model is grounded on the reviewed excerpts whenever any match and answers from general knowledge (with
+    /// a one-line note) when none do, and if it fails for any reason the template composer answers instead.
     /// </summary>
     public class AssistantService : IAssistantService
     {
@@ -136,13 +137,14 @@ namespace Roshetta.BLL.Services.Safety
 
             // ---- 2) Compose the reply ----
             // The refusal text and the interaction findings are always written by the deterministic code below,
-            // never by the model. The model only writes the informative part, and only when there are reviewed
-            // excerpts to ground it on. A null answer means "use the template", which is also the offline path.
+            // never by the model. The model writes the informative part of every non-emergency answer: grounded
+            // on the reviewed excerpts when retrieval found any, from general knowledge when it did not. A null
+            // answer means "use the template", which is also the offline path.
             var refusalText = ComposeRefusalText(screen, isArabic);
             var interactionText = ComposeInteractionText(interactionRun, isArabic);
 
             AssistantAnswer? modelAnswer = null;
-            if (!screen.IsEmergency && retrieved.Count > 0)
+            if (!screen.IsEmergency)
             {
                 var request = new AssistantAnswerRequest(
                     text,
@@ -164,10 +166,10 @@ namespace Roshetta.BLL.Services.Safety
             string reply;
             if (modelAnswer != null)
             {
-                reply = ComposeModelReply(modelAnswer, refusalText, interactionText);
                 var usedOrders = new HashSet<int>(modelAnswer.UsedSourceOrders);
                 cited = retrieved.Where((r, index) => usedOrders.Contains(index + 1)).ToList();
                 if (cited.Count == 0) cited = retrieved;
+                reply = ComposeModelReply(modelAnswer, refusalText, interactionText, cited.Count > 0, isArabic);
             }
             else
             {
@@ -290,7 +292,10 @@ namespace Roshetta.BLL.Services.Safety
                 if (score > 0) scored.Add((chunk, score));
             }
 
-            var minimumScore = queryTokens.Count >= 4 ? 2 : 1;
+            // One shared word is enough to ground the answer. Arabic questions rarely reuse a document's
+            // wording, so the old "two words once the question has four or more" rule dropped ordinary
+            // questions ("الباراسيتامول آثاره الجانبية ايه") before the model ever saw them.
+            const int minimumScore = 1;
             return scored
                 .Where(x => x.Score >= minimumScore)
                 .OrderByDescending(x => x.Score)
@@ -386,7 +391,12 @@ namespace Roshetta.BLL.Services.Safety
         /// The model writes the informative paragraph; the safety text around it stays deterministic so a
         /// bad model answer can never swallow a refusal or a ruleset finding.
         /// </summary>
-        private static string ComposeModelReply(AssistantAnswer answer, string refusalText, string interactionText)
+        private static string ComposeModelReply(
+            AssistantAnswer answer,
+            string refusalText,
+            string interactionText,
+            bool grounded,
+            bool ar)
         {
             var sb = new StringBuilder();
             if (refusalText.Length > 0)
@@ -402,8 +412,21 @@ namespace Roshetta.BLL.Services.Safety
             }
 
             sb.AppendLine(answer.Text.Trim());
+
+            // No reviewed document matched, so the model answered from general knowledge. Say so in the app's
+            // own words instead of trusting the model to add the note itself.
+            if (!grounded)
+            {
+                sb.AppendLine();
+                sb.AppendLine(GeneralInformationNote(ar));
+            }
+
             return sb.ToString().Trim();
         }
+
+        private static string GeneralInformationNote(bool ar) => ar
+            ? "ملاحظة: الكلام اللي فوق معلومات عامة، مش بديل عن استشارة صيدلي أو طبيب."
+            : "Note: the above is general information, not a substitute for a pharmacist's advice.";
 
         private static string EmergencyText(bool ar) => ar
             ? "قد تكون هذه حالة طارئة. من فضلك اتصل بالإسعاف الآن (123) أو توجه لأقرب قسم طوارئ. وإذا كنت تفكر في إيذاء نفسك فتواصل فورًا مع شخص تثق به أو مع الطوارئ. تم تمييز هذه المحادثة لمراجعة الصيدلي."

@@ -252,6 +252,36 @@ p, span, a, button, input, select, textarea {
   background: transparent;
 }
 
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-back-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dark-navy);
+  font-size: 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.10);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.topbar-back-btn:hover {
+  background: var(--soft-green);
+  transform: translateX(-2px);
+}
+
 /* Search Box with dual magnifier icons matching Image 1 */
 .topbar-search-box {
   position: relative;

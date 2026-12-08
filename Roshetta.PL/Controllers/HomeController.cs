@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
@@ -26,8 +27,13 @@ namespace Roshetta.PL.Controllers
         }
 
         // Dashboard View (Wireframe - 3)
+        // Public landing page for visitors; the dashboard for signed-in users.
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
+            if (User.Identity?.IsAuthenticated != true)
+                return View("Landing");
+
             var userId = _currentUserService.GetCurrentUserId();
             var orders = await _context.CustomerOrders
                 .Where(o => o.CustomerUserId == userId)
@@ -84,17 +90,11 @@ namespace Roshetta.PL.Controllers
             return View();
         }
 
-        // Landing Page View (Wireframe - 1)
-        public async Task<IActionResult> Landing()
+        // Public landing page (new design). It needs no data, so anyone can open it.
+        [AllowAnonymous]
+        public IActionResult Landing()
         {
-            var medicines = await _context.Inventories
-                .Include(i => i.Product)
-                    .ThenInclude(p => p.Medicine)
-                .Where(i => i.Product.IsActive)
-                .Take(6)
-                .ToListAsync();
-
-            return View(medicines);
+            return View();
         }
 
         public IActionResult Privacy()
@@ -102,6 +102,7 @@ namespace Roshetta.PL.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Roshetta.BLL.Services.Implementations;
 using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.DataSeeder;
@@ -60,6 +61,15 @@ namespace Roshetta.PL
               options.SlidingExpiration = true;
           });
 
+            // Every page requires a signed-in user unless it is marked [AllowAnonymous]
+            // (landing page, login, register, error). Anonymous visitors go to /Account/Login.
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+            });
+
 
             // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
             builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
@@ -100,7 +110,7 @@ namespace Roshetta.PL
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.MapStaticAssets();
+            app.MapStaticAssets().AllowAnonymous(); // CSS/JS/images must load on the login page too
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

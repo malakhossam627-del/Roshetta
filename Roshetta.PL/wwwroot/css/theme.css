@@ -369,3 +369,10 @@ img[data-zoom] { cursor: zoom-in; }
 @media (prefers-reduced-motion: reduce) {
     .rs-filter-glider, .rs-toast, .rs-lightbox, .rs-lightbox img, .rs-img-wrap *, .rs-toast-bar { transition: none !important; animation: none !important; }
 }
+
+/* product images fill the card frame (Details keeps the whole image) */
+.rs-catalog .row .rs-med-img { height: 190px; object-fit: cover; }
+.rs-catalog > .rosetta-card > img.rs-med-img {
+    display: block; width: 100%; max-width: 460px; height: auto; max-height: 340px;
+    object-fit: contain; margin-left: auto; margin-right: auto;
+}

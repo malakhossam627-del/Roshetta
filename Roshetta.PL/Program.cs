@@ -89,6 +89,7 @@ namespace Roshetta.PL
                 SafetyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 CatalogSeeder.Seed(dbContext); // runs only if no medicines were seeded above
+                ProductImageLinker.Link(dbContext, app.Environment.WebRootPath);
             }
             catch (Exception ex)
             {
@@ -117,4 +118,5 @@ namespace Roshetta.PL
         }
     }
 }
+
 

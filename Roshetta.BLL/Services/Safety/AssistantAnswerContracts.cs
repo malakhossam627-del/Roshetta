@@ -21,14 +21,15 @@ namespace Roshetta.BLL.Services.Safety
     public sealed record AssistantAnswer(string Text, IReadOnlyList<int> UsedSourceOrders);
 
     /// <summary>
-    /// Writes the informative part of an assistant reply from the retrieved excerpts.
+    /// Writes the informative part of an assistant reply: from the retrieved excerpts when any were found,
+    /// from general knowledge when none were (the request then carries an empty source list).
     /// Implementations must never be the safety gate: they only answer, and they give up quietly.
     /// </summary>
     public interface IAssistantAnswerService
     {
         /// <summary>
-        /// Returns null when no usable answer can be produced: module disabled, no API key, no reviewed
-        /// excerpts, timeout, HTTP error, empty reply, or a reply that fails the safety post-check.
+        /// Returns null when no usable answer can be produced: module disabled, no API key, timeout, HTTP
+        /// error, empty reply, or a reply that fails the safety post-check.
         /// The caller then falls back to the deterministic template composer, so the assistant always answers.
         /// </summary>
         Task<AssistantAnswer?> TryAnswerAsync(AssistantAnswerRequest request, CancellationToken ct = default);

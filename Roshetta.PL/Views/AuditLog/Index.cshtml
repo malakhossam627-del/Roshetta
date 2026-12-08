@@ -1,0 +1,94 @@
+@using Roshetta.BLL.DTOs.Access
+@model AuditLogIndexDto
+@{
+    ViewData["Title"] = "Audit log";
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="ph-page-title">Audit log</h1>
+            <p class="ph-page-sub mb-0">Every staff action the system records: role changes, deactivations, medicine reviews, stock edits, knowledge-base publishing and safety-flag decisions.</p>
+        </div>
+        <a asp-controller="UserAdmin" asp-action="Index" class="btn-rosetta-secondary py-2 px-3"><i class="bi bi-people"></i> Users and roles</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <div>
+            <label class="ph-detail-label" for="search">Search</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control form-control-rosetta" placeholder="Action, entity, person" />
+        </div>
+        <div>
+            <label class="ph-detail-label" for="actionName">Action</label>
+            <select id="actionName" name="actionName" class="form-select">
+                <option value="All" selected="@(Model.Action == "All")">All actions</option>
+                @foreach (var a in Model.Actions)
+                {
+                    <option value="@a" selected="@(Model.Action == a)">@a</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="ph-detail-label" for="from">From</label>
+            <input id="from" type="date" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div>
+            <label class="ph-detail-label" for="to">To</label>
+            <input id="to" type="date" name="to" value="@(Model.To?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <button type="submit" class="btn-rosetta-secondary py-2 px-3">Filter</button>
+        <a asp-action="Index" class="btn-rosetta-secondary py-2 px-3">Clear</a>
+    </form>
+
+    @if (!Model.Entries.Any())
+    {
+        <div class="empty-state-box">
+            <div class="empty-state-icon"><i class="bi bi-journal-text"></i></div>
+            <h3 class="h4 fw-bold">No entries match</h3>
+            <p class="text-secondary mb-0">Actions appear here as soon as a pharmacist or admin does something the system records.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rosetta-card">
+            <div class="ph-table-wrap">
+                <table class="ph-table">
+                    <thead>
+                        <tr>
+                            <th>When (UTC)</th>
+                            <th>Who</th>
+                            <th>Action</th>
+                            <th>Entity</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in Model.Entries)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="ph-cell-title">@entry.OccurredAt.ToString("dd MMM yyyy")</div>
+                                    <div class="ph-cell-sub">@entry.OccurredAt.ToString("HH:mm")</div>
+                                </td>
+                                <td>
+                                    <div class="ph-cell-title">@entry.ActorName</div>
+                                    <div class="ph-cell-sub">@entry.ActorEmail</div>
+                                </td>
+                                <td><span class="rosetta-badge badge-status-review">@entry.Action</span></td>
+                                <td class="ph-cell-sub">@entry.EntityType #@entry.EntityId</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@entry.AuditLogId" class="btn-rosetta-secondary py-1 px-3">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="ph-page-sub mt-3 mb-0">
+            Showing @Model.Shown of @Model.TotalMatches match(es)@(Model.TotalMatches > Model.Shown ? ", newest first" : "").
+        </p>
+    }
+</div>

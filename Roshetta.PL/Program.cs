@@ -8,6 +8,7 @@ using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.DataSeeder;
 using Roshetta.PL.Services;
 using Roshetta.BLL.Services.Safety;
+using Roshetta.BLL.Services.Access;
 
 namespace Roshetta.PL
 {
@@ -62,9 +63,11 @@ namespace Roshetta.PL
           {
               options.LoginPath = "/Account/Login";
               options.LogoutPath = "/Account/Logout";
-              options.AccessDeniedPath = "/Account/Login";
+              options.AccessDeniedPath = "/Account/AccessDenied";
               options.ExpireTimeSpan = TimeSpan.FromDays(14);
               options.SlidingExpiration = true;
+              // Module 1: a deactivated account stops working on its next request, not when the cookie expires.
+              options.Events = new ActiveUserCookieEvents();
           });
 
             // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
@@ -77,6 +80,9 @@ namespace Roshetta.PL
             // Module 6: AI Assistant & Medication Safety
             builder.Services.AddSafetyModule(builder.Configuration);
 
+            // Module 1: Roles, Access & Audit Log
+            builder.Services.AddAccessModule();
+
             var app = builder.Build();
 
             // Initialize Database Schema & Seed Demonstration Data
@@ -86,6 +92,7 @@ namespace Roshetta.PL
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
                 DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                AccessSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 SafetyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 CatalogSeeder.Seed(dbContext); // runs only if no medicines were seeded above

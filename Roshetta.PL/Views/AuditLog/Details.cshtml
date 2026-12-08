@@ -1,0 +1,70 @@
+@using Roshetta.BLL.DTOs.Access
+@model AuditLogDetailDto
+@{
+    ViewData["Title"] = "Audit entry";
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="ph-page-title">Audit entry #@Model.AuditLogId</h1>
+            <p class="ph-page-sub">@Model.Action</p>
+        </div>
+        <a asp-action="Index" class="btn-rosetta-secondary py-2 px-3"><i class="bi bi-arrow-left"></i> Back to the log</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <div class="rosetta-card p-4">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="ph-detail-label">When</div>
+                        <div class="ph-detail-value">@Model.OccurredAt.ToString("dd MMM yyyy HH:mm") UTC</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="ph-detail-label">Action</div>
+                        <div class="ph-detail-value">@Model.Action</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="ph-detail-label">Done by</div>
+                        <div class="ph-detail-value">
+                            @Model.ActorName
+                            <div class="ph-cell-sub">@Model.ActorEmail</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="ph-detail-label">Entity</div>
+                        <div class="ph-detail-value">@Model.EntityType #@Model.EntityId</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.EntitySummary))
+                    {
+                        <div class="col-12">
+                            <div class="ph-detail-label">What it points at</div>
+                            <div class="ph-detail-value">@Model.EntitySummary</div>
+                        </div>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.EntityUrl))
+                {
+                    <a href="@Model.EntityUrl" class="btn-rosetta-primary py-2 px-3">Open @Model.EntityType</a>
+                }
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="rosetta-card p-4">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Reading this row</h2>
+                <p class="mb-2">
+                    The log is append-only: nothing in the application edits or deletes these rows, so an entry
+                    is the record of what happened, who did it and when.
+                </p>
+                <p class="mb-0">
+                    Times are stored in UTC. Action names are <code>Entity.Verb</code>, for example
+                    <code>User.RoleChange</code> or <code>KbDocument.Publish</code>, which is what the Action filter searches on.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

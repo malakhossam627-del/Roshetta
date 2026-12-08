@@ -1,0 +1,158 @@
+@using Roshetta.BLL.DTOs.Access
+@model UserAdminIndexDto
+@{
+    ViewData["Title"] = "Users and roles";
+    var currentId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var cid) ? cid : 0;
+    var filters = new[] { "All", AccessRoles.Customer, AccessRoles.Pharmacist, AccessRoles.Admin };
+}
+<link rel="stylesheet" href="~/css/pharmacy.css" asp-append-version="true" />
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="ph-page-title">Users and roles</h1>
+            <p class="ph-page-sub mb-0">Who can sign in, what each account is allowed to do, and how to switch an account off.</p>
+        </div>
+        <a asp-controller="AuditLog" asp-action="Index" class="btn-rosetta-secondary py-2 px-3"><i class="bi bi-journal-text"></i> Audit log</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-mockup">
+                <div class="stat-circle-icon" style="background: var(--primary-blue-subtle); color: var(--primary-blue);"><i class="bi bi-people"></i></div>
+                <div class="stat-val-mockup">@Model.TotalUsers</div>
+                <p class="stat-label-mockup">Accounts</p>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-mockup">
+                <div class="stat-circle-icon" style="background: var(--soft-green); color: #15803d;"><i class="bi bi-shield-lock"></i></div>
+                <div class="stat-val-mockup">@Model.Admins</div>
+                <p class="stat-label-mockup">Admins</p>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-mockup">
+                <div class="stat-circle-icon" style="background: #fef3c7; color: #d97706;"><i class="bi bi-capsule"></i></div>
+                <div class="stat-val-mockup">@Model.Pharmacists</div>
+                <p class="stat-label-mockup">Pharmacists</p>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-mockup">
+                <div class="stat-circle-icon" style="background: var(--soft-red); color: var(--critical-red);"><i class="bi bi-person"></i></div>
+                <div class="stat-val-mockup">@Model.Customers</div>
+                <p class="stat-label-mockup">Customers</p>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <div>
+            <label class="ph-detail-label" for="search">Search</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control form-control-rosetta" placeholder="Name or email" />
+        </div>
+        <input type="hidden" name="role" value="@Model.Role" />
+        <button type="submit" class="btn-rosetta-secondary py-2 px-3">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Index" asp-route-role="@Model.Role" class="btn-rosetta-secondary py-2 px-3">Clear</a>
+        }
+    </form>
+
+    <div class="ph-tabs mb-4">
+        @foreach (var f in filters)
+        {
+            <a asp-action="Index" asp-route-role="@f" asp-route-search="@Model.Search"
+               class="order-filter-tab @(Model.Role == f ? "active" : "")">@(f == "All" ? "Everyone" : f)</a>
+        }
+    </div>
+
+    @if (!Model.Users.Any())
+    {
+        <div class="empty-state-box">
+            <div class="empty-state-icon"><i class="bi bi-person-x"></i></div>
+            <h3 class="h4 fw-bold">No accounts match</h3>
+            <p class="text-secondary mb-0">Try a different name, email or role.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rosetta-card">
+            <div class="ph-table-wrap">
+                <table class="ph-table">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="ph-cell-title">@user.FullName@(user.UserId == currentId ? " (you)" : "")</div>
+                                    <div class="ph-cell-sub">@user.Email</div>
+                                </td>
+                                <td>
+                                    @if (user.Roles.Count == 0)
+                                    {
+                                        <span class="rosetta-badge badge-status-pending">No role</span>
+                                    }
+                                    else
+                                    {
+                                        foreach (var r in user.Roles)
+                                        {
+                                            var cls = r == AccessRoles.Admin ? "badge-status-confirmed"
+                                                    : r == AccessRoles.Pharmacist ? "badge-status-review"
+                                                    : "badge-status-placed";
+                                            <span class="rosetta-badge @cls me-1">@r</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    <span class="rosetta-badge @(user.IsActive ? "badge-status-approved" : "badge-status-rejected")">
+                                        @(user.IsActive ? "Active" : "Deactivated")
+                                    </span>
+                                </td>
+                                <td class="ph-cell-sub">@user.CreatedAt.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                        <form asp-action="ChangeRole" method="post" class="d-flex gap-2">
+                                            <input type="hidden" name="UserId" value="@user.UserId" />
+                                            <select name="Role" class="form-select form-select-sm" style="min-width: 8.5rem;" aria-label="Role for @user.FullName">
+                                                @foreach (var r in AccessRoles.All)
+                                                {
+                                                    <option value="@r" selected="@(user.Roles.Count == 1 && user.Roles[0] == r)">@r</option>
+                                                }
+                                            </select>
+                                            <button type="submit" class="btn-rosetta-secondary py-1 px-3">Set</button>
+                                        </form>
+
+                                        @if (user.IsActive && user.UserId != currentId)
+                                        {
+                                            <form asp-action="Deactivate" method="post"
+                                                  onsubmit="return confirm('Deactivate @user.FullName? They will no longer be able to sign in.');">
+                                                <input type="hidden" name="userId" value="@user.UserId" />
+                                                <button type="submit" class="btn-rosetta-secondary py-1 px-3" style="color: var(--critical-red);">Deactivate</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="ph-page-sub mt-3 mb-0">
+            @Model.Users.Count of @Model.TotalUsers account(s) shown · @Model.ActiveUsers active.
+            A role change applies the next time that person signs in.
+        </p>
+    }
+</div>

@@ -8,7 +8,7 @@
     <a asp-action="Index" class="btn-rosetta-success mb-3">Back to catalogue</a>
 
     <div class="rosetta-card p-4 mb-3">
-        <img class="rs-med-img mb-3" alt="@Model.NameEn"
+        <img class="rs-med-img mb-3" data-zoom alt="@Model.NameEn"
              src="@(string.IsNullOrEmpty(Model.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : Model.ImageUrl)" />
 
         <h2 class="rs-title mb-1">@Model.NameEn</h2>
@@ -52,3 +52,9 @@
         <p class="mb-0">@(string.IsNullOrEmpty(Model.Warnings) ? "Not available." : Model.Warnings)</p>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
+}
+
+

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Roshetta.BLL.ViewModels;
 using Rosetta.DAL.Data.Contexts;
 
@@ -29,6 +29,7 @@ namespace Roshetta.BLL.Services
                     DosageForm = p.DosageForm,
                     PackSize = p.PackSize,
                     ImageUrl = p.ImageUrl,
+                    PrescriptionType = p.Medicine.PrescriptionType,
                     MinPrice = p.Inventories.Any()
                         ? p.Inventories.Min(i => i.UnitPrice)
                         : (decimal?)null,

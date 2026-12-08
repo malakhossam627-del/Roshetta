@@ -1,4 +1,4 @@
-namespace Roshetta.BLL.ViewModels
+﻿namespace Roshetta.BLL.ViewModels
 {
     public class CatalogItemViewModel
     {
@@ -13,5 +13,6 @@ namespace Roshetta.BLL.ViewModels
         public string? PackSize { get; set; }
         public decimal? MinPrice { get; set; }
         public bool InStock { get; set; }
+        public string? PrescriptionType { get; set; }
     }
 }

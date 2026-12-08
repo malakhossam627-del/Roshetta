@@ -6,13 +6,36 @@
 }
 else
 {
+    var rxCount = Model.Count(i => i.PrescriptionType == "Rx");
+    var otcCount = Model.Count - rxCount;
+
+    <div class="rs-filter" data-rs-filter>
+        <span class="rs-filter-glider"></span>
+        <button type="button" class="rs-filter-pill active" data-filter="all">All<span class="rs-count">@Model.Count</span></button>
+        <button type="button" class="rs-filter-pill" data-filter="otc">OTC<span class="rs-count">@otcCount</span></button>
+        <button type="button" class="rs-filter-pill" data-filter="rx">Rx<span class="rs-count">@rxCount</span></button>
+    </div>
+
+    <div id="rsFilterEmpty" class="rosetta-card p-3 mb-3" hidden>No medicines in this filter.</div>
+
     <div class="row row-cols-1 row-cols-md-3 g-4">
         @foreach (var item in Model)
         {
-            <div class="col">
-                <div class="rosetta-card h-100 p-3 d-flex flex-column">
-                    <img class="rs-med-img mb-3" alt="@item.NameEn"
-                         src="@(string.IsNullOrEmpty(item.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : item.ImageUrl)" />
+            var isRx = item.PrescriptionType == "Rx";
+            <div class="col" data-rs-type="@(isRx ? "rx" : "otc")">
+                <div class="rosetta-card rs-tilt h-100 p-3 d-flex flex-column @(item.InStock ? "" : "rs-oos")" data-tilt>
+                    <div class="rs-img-wrap">
+                        @if (isRx)
+                        {
+                            <span class="rs-ribbon">Rx</span>
+                        }
+                        <img class="rs-med-img" alt="@item.NameEn" loading="lazy"
+                             src="@(string.IsNullOrEmpty(item.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : item.ImageUrl)" />
+                        @if (!item.InStock)
+                        {
+                            <div class="rs-oos-banner">Out of stock</div>
+                        }
+                    </div>
 
                     <h5 class="mb-1">@item.NameEn</h5>
                     <h6 class="text-muted mb-2">@item.NameAr</h6>

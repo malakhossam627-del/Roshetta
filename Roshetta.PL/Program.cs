@@ -75,7 +75,7 @@ namespace Roshetta.PL
             builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
 
             // Module 6: AI Assistant & Medication Safety
-            builder.Services.AddSafetyModule();
+            builder.Services.AddSafetyModule(builder.Configuration);
 
             var app = builder.Build();
 

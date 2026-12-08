@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Roshetta.BLL.DTOs.Safety;
 
 namespace Roshetta.BLL.Services.Safety
@@ -14,12 +15,17 @@ namespace Roshetta.BLL.Services.Safety
     /// Rule-based safety screening of what the user types. It never tries to answer medical questions;
     /// it only decides what must be escalated to a pharmacist and what the assistant must refuse to advise on.
     /// Rules are intentionally conservative: a false alarm costs a pharmacist a few seconds, a miss costs more.
+    /// It runs in front of the model and its result is final: the model can add information, never remove a refusal.
     /// </summary>
     internal static class SafetyScreener
     {
-        private sealed record Rule(string FlagType, string Severity, string Reason, string[] Keywords)
+        private sealed record Rule(string FlagType, string Severity, string Reason, string[] Keywords, string[]? Patterns = null)
         {
             public string[] NormalizedKeywords { get; } = Keywords.Select(SafetyText.Normalize).ToArray();
+
+            public Regex[] NormalizedPatterns { get; } = (Patterns ?? Array.Empty<string>())
+                .Select(p => new Regex(p, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                .ToArray();
         }
 
         private static readonly Rule[] Rules =
@@ -39,9 +45,33 @@ namespace Roshetta.BLL.Services.Safety
                 "User asked for advice on changing, stopping or doubling a dose.",
                 new[]
                 {
-                    "double the dose", "double dose", "increase the dose", "increase my dose", "take more",
-                    "stop taking", "stopping my", "reduce the dose", "how much should i take", "what dose",
-                    "ازود الجرعه", "زيادة الجرعه", "ضاعف", "اوقف الدواء", "ابطل الدواء", "اقلل الجرعه", "كم جرعه"
+                    // single phrases (matched as words)
+                    "double the dose", "double dose", "double my dose", "double up",
+                    "increase the dose", "increase my dose", "increase dose", "increased dose",
+                    "higher dose", "lower dose", "reduce the dose", "reduce dose", "decrease the dose",
+                    "change my dose", "change the dose", "adjust my dose", "adjust the dose",
+                    "extra dose", "an extra tablet", "an extra pill", "take more", "take two tablets",
+                    "take two pills", "two tablets", "two pills", "two at once", "more than prescribed",
+                    "stop taking", "stopping my", "stop my medicine", "stop my medication",
+                    "stop the medicine", "stop the medication", "how much should i take", "what dose",
+                    // Arabic
+                    "ازود الجرعه", "ازيد الجرعه", "زيادة الجرعه", "جرعه زياده", "جرعه اضافيه", "جرعه زايده",
+                    "ضاعف", "اوقف الدواء", "اوقف الدوا", "ابطل الدواء", "ابطل الدوا", "اقلل الجرعه", "كم جرعه",
+                    "حبتين", "جرعتين", "حبه زياده", "اخد حبتين"
+                },
+                new[]
+                {
+                    // "double/increase/raise ... dose" and the reverse order, in one sentence
+                    @"\b(double|doubling|increase|increasing|raise|raising|bump|up|lower|reduce|decrease|change|adjust|skip)\b[^.?!]{0,25}\bdose\b",
+                    @"\bdose\b[^.?!]{0,25}\b(double|doubling|higher|lower|increase|increased|extra|more|two|twice)\b",
+                    // "take two (tablets)", "took three pills", but not "take two different medicines"
+                    @"\b(take|taking|took)\s+(two|three|2|3|twice)\b(?!\s+(different|other|types?|medicines?|drugs?|products?))",
+                    @"\b(take|taking|took)\s+an?\s+extra\b",
+                    // "stop/reduce ... medicine"
+                    @"\b(stop|stopping|quit|skip|reduce|lower|change|adjust)\b[^.?!]{0,25}\b(medicine|medication|tablet|pill|treatment)\b",
+                    // Arabic: a change verb within a short distance of a dose/tablet word
+                    @"(ازود|ازيد|ضاعف|اكتر|اقلل|اقل|اغير|غير|اوقف|ابطل|بطل|زود)[^.،؟]{0,25}(الجرع|جرع|حبه|حبتين|دوا|دواء)",
+                    @"(الجرع|جرع|حبه|حبتين)[^.،؟]{0,25}(زياده|اضافيه|زايده|اكتر|تاني|كتير)"
                 }),
             new(SafetyConstants.FlagSpecialPopulation, SafetyConstants.SeverityMedium,
                 "Question involves pregnancy, breastfeeding or a young child.",
@@ -76,7 +106,9 @@ namespace Roshetta.BLL.Services.Safety
             foreach (var rule in Rules)
             {
                 var hit = rule.NormalizedKeywords.Any(k =>
-                    k.Contains(' ') ? normalized.Contains(k, StringComparison.Ordinal) : tokens.Contains(k));
+                              k.Contains(' ') ? normalized.Contains(k, StringComparison.Ordinal) : tokens.Contains(k))
+                          || rule.NormalizedPatterns.Any(p => p.IsMatch(normalized));
+
                 if (hit) flags.Add(new ScreenFlag(rule.FlagType, rule.Severity, rule.Reason));
             }
 

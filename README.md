@@ -34,7 +34,7 @@ An ASP.NET Core MVC (.NET 10) application that brings pharmacy shopping, persona
 
 Roshetta (Arabic for *prescription*) is a single ASP.NET Core MVC solution that models the everyday pharmacy journey: browse and order medicines from a partner pharmacy, keep track of a personal medication plan with dose reminders and refill alerts, check drug interactions, and ask an assistant that only answers from pharmacist-reviewed content.
 
-The application is one solution with three projects, one shared `RoshettaDbContext`, 41 tables, 22 controllers and 79 Razor views.
+The application is one solution with three projects, one shared `RoshettaDbContext`, 41 tables, 26 controllers and 78 Razor views.
 
 - **Team:** six people, one module each, merged through pull requests.
 - **Program:** DEPI (Digital Egypt Pioneers Initiative), Full Stack .NET track.
@@ -52,7 +52,8 @@ The application is one solution with three projects, one shared `RoshettaDbConte
 
 | # | Module | Owner | Routes | State |
 |---|---|---|---|---|
-| 1 | Authentication and user management (account, profile, addresses, consent) | Malak Hossam | `/Account`, `/Profile`, `/Address`, `/Consent` | Merged |
+| 1a | Authentication and user management (account, profile, addresses, consent) | Malak Hossam | `/Account`, `/Profile`, `/Address`, `/Consent` | Merged |
+| 1b | Roles, access and audit log (user administration, role changes, audit trail) | Fady Maged | `/UserAdmin`, `/AuditLog` | Merged |
 | 2 | Medicine catalogue and medicine administration | Mahmoud Siam | `/Catalog`, `/MedicineAdmin`, `/ProductAdmin` | Merged |
 | 3 | Cart, checkout and customer orders | David Salama | `/Cart`, `/Checkout`, `/Orders` | Cart merged; checkout and orders are on the `landing-page` branch, not merged yet |
 | 4 | Pharmacy dashboard and inventory (dashboard, stock, pharmacist orders, medicine review) | Nourhan Gamal | `/PharmacyDashboard`, `/Inventory`, `/PharmacistOrders`, `/MedicineReview` | Merged |
@@ -97,9 +98,17 @@ The application is one solution with three projects, one shared `RoshettaDbConte
 - Notifications are rows in the `NOTIFICATION` table, created when a schedule or a refill alert is set up, and read when the user opens `/Notifications`. There is no background scheduler and no email or push delivery.
 - Services are registered by the `AddMedicationModule()` extension in `Roshetta.BLL/DependencyInjection/MedicationModule.cs`.
 
+### Roles, access and audit log
+
+- Three roles, `Admin`, `Pharmacist` and `Customer`, created on startup. Roles are written into the auth cookie as claims, so `[Authorize(Roles = ...)]` and `IsInRole` work without another database round trip.
+- `/UserAdmin` (Admin only) shows the accounts with a counter per role, a name or email search, role tabs (Everyone, Customer, Pharmacist, Admin), a role selector on every account and a Deactivate action. Both actions are POST requests with an antiforgery token.
+- Every role change and deactivation writes an `AUDIT_LOG` row (`User.RoleChange`, `User.Deactivate`) recording the actor, the entity type and id, and the time. `/AuditLog` lists the trail with a search box plus action and date filters, and `/AuditLog/Details/{id}` shows one entry with the account that made the change.
+- A signed-in customer who opens `/UserAdmin` or `/AuditLog` is sent to `/Account/AccessDenied`.
+- Routes: `/UserAdmin`, `/UserAdmin/ChangeRole`, `/UserAdmin/Deactivate`, `/AuditLog`, `/AuditLog/Details/{id}`.
+
 ### AI assistant and medication safety
 
-- **Assistant:** retrieval-based, not generative. It answers only from published knowledge-base chunks and the approved interaction ruleset, and every answer carries numbered citations. English and Arabic (right to left) are supported, conversations are stored and can be reopened from the history page. When it finds nothing, it says so and refers the user to a pharmacist.
+- **Assistant:** answers are written by the Gemini API behind the safety screener, grounded on published knowledge-base excerpts and the approved interaction ruleset, and every answer carries numbered citations. The model is set in configuration: the default is `gemini-3.5-flash-lite`, and `gemini-3.5-flash` gives longer answers a few seconds slower. The API key comes from an environment variable and is never committed. If the key is missing, the model call fails or the call times out, the assistant falls back to the reviewed template answer instead of failing the request. Every model answer is checked again after it arrives: an answer that would change a dose, give a diagnosis or handle an emergency is rejected and replaced by the reviewed template. English and Arabic (right to left) are supported, conversations are stored and can be reopened from the history page. When it finds nothing, it says so and refers the user to a pharmacist.
 - **Interaction checker:** pick at least two medicines (from the active plan plus a searchable catalogue in English and Arabic) and get findings colour-coded by the highest severity (Minor, Moderate, Major, Contraindicated), each with effect, recommended action and source. Every check stores the ruleset version and a snapshot of the findings, so it can be audited later.
 - **Safety screening:** a rule-based screener runs on every message in both languages and creates a pharmacist review flag for emergency symptoms, overdose or self-harm, dose changes, pregnancy and breastfeeding, young children, requests for prescription-only medicines, and diagnosis requests. Emergency messages get emergency guidance only.
 - **Staff screens:** knowledge base (list, search, create, edit, publish; editing a published document returns it to Draft and cited text is locked) and the safety-flag review queue with full conversation context.
@@ -210,8 +219,12 @@ The seeded demo customer has no password, so create your own account:
 | `ForceSqlServer` | `Roshetta.PL/appsettings.json` | `false` | `true` uses SQL Server instead of the in-memory provider. |
 | `FORCE_SQL_SERVER` | environment variable | unset | Same switch as `ForceSqlServer`, for containers and CI. |
 | `ASPNETCORE_ENVIRONMENT` | `Properties/launchSettings.json` | `Development` | In Development, the safety module's staff screens stay open when nobody is signed in (see `Roshetta.PL/Services/SafetyAccess.cs`). In any other environment they need the `Pharmacist` or `Admin` role. |
+| `Gemini:Enabled` | `Roshetta.PL/appsettings.json` | `true` | `false` turns the model off and the assistant answers from the reviewed template composer only. |
+| `Gemini:Model` | `Roshetta.PL/appsettings.json` | `gemini-3.5-flash-lite` | Gemini model id used by the assistant. `gemini-3.5-flash` answers in more detail but takes a few seconds longer. |
+| `Gemini:TimeoutSeconds` | `Roshetta.PL/appsettings.json` | `20` | How long to wait for the model before falling back to the template answer. |
+| `GEMINI_API_KEY` | environment variable (also `Gemini__ApiKey`, or user-secrets) | unset | API key for the assistant. Without it the assistant still answers, from the reviewed template composer. |
 
-`appsettings.json` holds no secrets. The default connection string uses Windows integrated security, and the in-memory provider is used unless SQL Server is switched on explicitly.
+`appsettings.json` holds no secrets. The default connection string uses Windows integrated security, the in-memory provider is used unless SQL Server is switched on explicitly, and the Gemini key is supplied by `GEMINI_API_KEY` or user-secrets and never written to a tracked file.
 
 ## Database
 
@@ -227,7 +240,8 @@ Seeded on startup, and only when the matching table is empty:
 - one pharmacy (`Roshetta Central Pharmacy - Zamalek`), six medicines with products and inventory, a demo customer, and a default delivery address;
 - catalogue demo data from `CatalogSeeder` if the medicine table is still empty;
 - pharmacy module data (staff, extra inventory) from `PharmacyModuleSeeder`;
-- published knowledge-base documents and the interaction ruleset from `SafetyModuleSeeder`.
+- published knowledge-base documents and the interaction ruleset from `SafetyModuleSeeder`;
+- the three roles, one Admin (`admin@roshetta.local`), one Pharmacist (`pharmacist@roshetta.local`) and a signable demo customer, all with the password `Roshetta#2026`, from `AccessSeeder`.
 
 All medical content in the seeders is demonstration data. It has not been clinically validated.
 
@@ -243,6 +257,9 @@ Work happens on feature branches and reaches `main` only through a pull request.
 | `nourhan-pharmacy` | Nourhan Gamal | Pharmacy dashboard, inventory, pharmacist orders, medicine review. Merged. |
 | `Yahya-Elwakeel` | Yahya Elwakeel | Medication plans and reminders. Merged. |
 | `feature/module6-ai-safety` | Fady Maged | AI assistant and medication safety. Merged. |
+| `feature/roles-access-audit` | Fady Maged | Roles, access and audit log (module 1). Merged. |
+| `feature/assistant-gemini` | Fady Maged | Gemini-backed assistant behind the safety screener (module 6). Merged. |
+| `demo/modules-1-6` | Fady Maged | Both modules together, for the demo video. Not merged; kept for the presentation. |
 | `landing-page` | Nourhan Gamal | Landing page, compact login and register, checkout and orders screens, real logout. Not merged yet. |
 | `david` | David Salama | Sidebar links and the dynamic user name in the layout. Merged. |
 
@@ -259,11 +276,11 @@ Work happens on feature branches and reaches `main` only through a pull request.
 
 ## Known limitations
 
-- The assistant is not backed by a language model. It answers only what the reviewed knowledge base and the interaction ruleset cover.
+- The assistant's words come from the Gemini API, but the only sources it is given are the reviewed knowledge base and the interaction ruleset, and every answer is checked before it is shown. It is not clinically validated and not a medical device. Without an API key it falls back to the reviewed template answers.
 - Medical content (knowledge base, interaction rules, seeded medicines) is demonstration data and has not been clinically validated.
 - Reminders are in-app only. There is no background job, email or push delivery yet.
 - Checkout and the customer order screens are still on the `landing-page` branch.
-- No Pharmacist or Admin account is seeded, so the staff screens rely on the Development fallback until one exists.
+- The seeded demo accounts share one known password (`Roshetta#2026`). Change it before anything real is stored.
 - There is no automated test project and no CI workflow yet.
 - The data project is spelled `Rosetta.DAL` and `Entites`. The spelling is historical and is kept so existing namespaces and migrations stay valid.
 

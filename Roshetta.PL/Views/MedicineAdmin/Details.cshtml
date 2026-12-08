@@ -1,0 +1,38 @@
+﻿@model Roshetta.BLL.ViewModels.MedicineAdminDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.NameEn;
+}
+
+<div class="container my-4 rs-admin">
+    <div class="d-flex gap-2 mb-3">
+        <a asp-action="Index" class="btn-rosetta-outline">Back</a>
+        <a asp-action="Edit" asp-route-id="@Model.MedicineId" class="btn-rosetta-secondary">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.MedicineId" class="btn-rosetta-danger">Delete</a>
+    </div>
+
+    <div class="rosetta-card p-4">
+        <h2 class="rs-title mb-1">@Model.NameEn</h2>
+        <h5 class="text-muted mb-3">@Model.NameAr</h5>
+
+        <p class="mb-1"><strong>Type:</strong> <span class="@(Model.PrescriptionType == "Rx" ? "badge-rx" : "badge-otc")">@Model.PrescriptionType</span></p>
+        <p class="mb-1"><strong>Status:</strong> @Model.ContentStatus</p>
+        <p class="mb-1"><strong>Version:</strong> @(Model.ContentVersion ?? "-")</p>
+        <p class="mb-1"><strong>Reviewed at:</strong> @(Model.ReviewedAt?.ToString("yyyy-MM-dd") ?? "-")</p>
+        <p class="mb-3"><strong>Products:</strong> @Model.ProductsCount</p>
+
+        <h5>Intended use</h5>
+        <p>@(string.IsNullOrEmpty(Model.IntendedUse) ? "Not available." : Model.IntendedUse)</p>
+
+        <h5>Side effects</h5>
+        <p>@(string.IsNullOrEmpty(Model.SideEffects) ? "Not available." : Model.SideEffects)</p>
+
+        <h5>Warnings</h5>
+        <p class="mb-0">@(string.IsNullOrEmpty(Model.Warnings) ? "Not available." : Model.Warnings)</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
+}
+

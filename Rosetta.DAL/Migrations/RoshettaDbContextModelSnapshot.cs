@@ -194,6 +194,9 @@ namespace Rosetta.DAL.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -694,7 +697,7 @@ namespace Rosetta.DAL.Migrations
                     b.Property<int>("MedicineId")
                         .HasColumnType("int");
 
-                    b.Property<int>("PlanItemId")
+                    b.Property<int?>("PlanItemId")
                         .HasColumnType("int");
 
                     b.HasKey("CheckItemId");
@@ -1741,8 +1744,7 @@ namespace Rosetta.DAL.Migrations
                     b.HasOne("Rosetta.DAL.Entites.Plan.PlanItem", "PlanItem")
                         .WithMany("InteractionCheckItems")
                         .HasForeignKey("PlanItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("InteractionCheck");
 

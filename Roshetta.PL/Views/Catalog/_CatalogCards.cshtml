@@ -1,0 +1,67 @@
+﻿@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
+
+@if (!Model.Any())
+{
+    <div class="rosetta-card p-3">No medicines found.</div>
+}
+else
+{
+    var rxCount = Model.Count(i => i.PrescriptionType == "Rx");
+    var otcCount = Model.Count - rxCount;
+
+    <div class="rs-filter" data-rs-filter>
+        <span class="rs-filter-glider"></span>
+        <button type="button" class="rs-filter-pill active" data-filter="all">All<span class="rs-count">@Model.Count</span></button>
+        <button type="button" class="rs-filter-pill" data-filter="otc">OTC<span class="rs-count">@otcCount</span></button>
+        <button type="button" class="rs-filter-pill" data-filter="rx">Rx<span class="rs-count">@rxCount</span></button>
+    </div>
+
+    <div id="rsFilterEmpty" class="rosetta-card p-3 mb-3" hidden>No medicines in this filter.</div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var item in Model)
+        {
+            var isRx = item.PrescriptionType == "Rx";
+            <div class="col" data-rs-type="@(isRx ? "rx" : "otc")">
+                <div class="rosetta-card rs-tilt h-100 p-3 d-flex flex-column @(item.InStock ? "" : "rs-oos")" data-tilt>
+                    <div class="rs-img-wrap">
+                        @if (isRx)
+                        {
+                            <span class="rs-ribbon">Rx</span>
+                        }
+                        <img class="rs-med-img" alt="@item.NameEn" loading="lazy"
+                             src="@(string.IsNullOrEmpty(item.ImageUrl) ? Url.Content("~/images/medicines/placeholder.svg") : item.ImageUrl)" />
+                        @if (!item.InStock)
+                        {
+                            <div class="rs-oos-banner">Out of stock</div>
+                        }
+                    </div>
+
+                    <h5 class="mb-1">@item.NameEn</h5>
+                    <h6 class="text-muted mb-2">@item.NameAr</h6>
+
+                    @if (!string.IsNullOrEmpty(item.BrandNameEn))
+                    {
+                        <p class="mb-1"><strong>Brand:</strong> @item.BrandNameEn</p>
+                    }
+                    <p class="mb-1">
+                        @item.Strength @item.DosageForm
+                        @if (!string.IsNullOrEmpty(item.PackSize))
+                        {
+                            <span>- @item.PackSize</span>
+                        }
+                    </p>
+                    <p class="fw-bold mb-2">
+                        @(item.MinPrice.HasValue ? $"From {item.MinPrice:0.00} EGP" : "Price not available")
+                    </p>
+                    <div class="mb-3">
+                        <span class="rosetta-badge @(item.InStock ? "badge-status-delivered" : "badge-status-cancelled")">@(item.InStock ? "In Stock" : "Out of Stock")</span>
+                    </div>
+                    <div class="mt-auto">
+                        <a asp-action="Details" asp-route-id="@item.ProductId" class="btn-rosetta-success">Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

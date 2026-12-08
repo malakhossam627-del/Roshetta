@@ -1,0 +1,20 @@
+﻿@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
+
+@{
+    ViewData["Title"] = "Search";
+}
+
+<div class="container my-4 rs-catalog">
+    <h2 class="rs-title mb-4">Search results</h2>
+    <partial name="_SearchForm" />
+
+    <p class="text-muted">@Model.Count result(s) for "@ViewBag.Term"</p>
+    <partial name="_CatalogCards" model="Model" />
+
+    <a asp-action="Index" class="btn-rosetta-success mt-4">Back to catalogue</a>
+</div>
+
+@section Scripts {
+    <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
+}
+

@@ -15,6 +15,7 @@ namespace Rosetta.DAL.Entites.Catalog
         public string? DosageForm { get; set; }
         public string? PackSize { get; set; }
         public string? SKU { get; set; }
+        public string? ImageUrl { get; set; }
         public bool IsActive { get; set; } = true;
 
         public virtual Medicine Medicine { get; set; } = null!;

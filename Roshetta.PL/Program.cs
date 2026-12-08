@@ -1,12 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
+using Rosetta.DAL.Data.Seed;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Roshetta.BLL.Services;
 using Roshetta.BLL.Services.Implementations;
 using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.DataSeeder;
 using Roshetta.PL.Services;
 using Roshetta.BLL.Services.Safety;
-
 
 namespace Roshetta.PL
 {
@@ -38,12 +39,18 @@ namespace Roshetta.PL
                 }
             });
 
-            // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            // Medicine Catalogue (Mahmoud)
+            builder.Services.AddScoped<ICatalogService, CatalogService>();
+            builder.Services.AddScoped<IMedicineAdminService, MedicineAdminService>();
+            builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
+            builder.Services.AddScoped<IProductImageStorage, ProductImageStorage>();
+
             // Authentication & User Management (Malak)
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IProfileService, ProfileService>();
             builder.Services.AddScoped<IAddressService, AddressService>();
             builder.Services.AddScoped<IConsentService, ConsentService>();
+
             // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
             builder.Services.AddScoped<ICartService, CartService>();
@@ -60,16 +67,15 @@ namespace Roshetta.PL
               options.SlidingExpiration = true;
           });
 
-
             // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
             builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
             builder.Services.AddScoped<IPharmacyDashboardService, PharmacyDashboardService>();
             builder.Services.AddScoped<IInventoryService, InventoryService>();
             builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
             builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
+
             // Module 6: AI Assistant & Medication Safety
             builder.Services.AddSafetyModule();
-
 
             var app = builder.Build();
 
@@ -82,6 +88,8 @@ namespace Roshetta.PL
                 DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 SafetyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                CatalogSeeder.Seed(dbContext); // runs only if no medicines were seeded above
+                ProductImageLinker.Link(dbContext, app.Environment.WebRootPath);
             }
             catch (Exception ex)
             {
@@ -110,3 +118,5 @@ namespace Roshetta.PL
         }
     }
 }
+
+

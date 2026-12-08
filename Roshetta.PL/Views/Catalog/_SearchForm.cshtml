@@ -1,0 +1,5 @@
+﻿<form asp-controller="Catalog" asp-action="Search" method="get" class="mb-4 d-flex gap-2">
+    <input type="text" name="term" value="@(ViewBag.Term as string)" class="form-control"
+           placeholder="Search by medicine or brand name..." />
+    <button type="submit" class="btn-rosetta-success">Search</button>
+</form>

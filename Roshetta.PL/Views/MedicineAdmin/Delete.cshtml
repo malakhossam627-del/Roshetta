@@ -1,0 +1,30 @@
+﻿@model Roshetta.BLL.ViewModels.MedicineAdminDetailsViewModel
+
+@{
+    ViewData["Title"] = "Delete medicine";
+}
+
+<div class="container my-4 rs-admin">
+    <h2 class="rs-title mb-3">Delete medicine</h2>
+
+    <div class="rosetta-card p-4">
+        <p>Are you sure you want to delete <strong>@Model.NameEn</strong> (@Model.NameAr)?</p>
+
+        @if (Model.ProductsCount > 0)
+        {
+            <div class="alert alert-warning">
+                This medicine has @Model.ProductsCount product(s). It cannot be deleted until they are removed.
+            </div>
+        }
+
+        <form asp-action="Delete" asp-route-id="@Model.MedicineId" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn-rosetta-danger">Yes, delete</button>
+            <a asp-action="Index" class="btn-rosetta-outline">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
+}
+

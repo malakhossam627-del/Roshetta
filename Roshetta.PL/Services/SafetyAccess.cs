@@ -2,19 +2,18 @@ using System.Security.Claims;
 
 namespace Roshetta.PL.Services
 {
-    /// <summary>Who may use the pharmacist/admin screens of Module 6 (knowledge base, safety flags).</summary>
+    /// <summary>
+    /// Who may use the pharmacist/admin screens (knowledge base, safety flags). The roles come from the role
+    /// claims written into the auth cookie at sign-in, so a role change applies the next time that person signs in.
+    /// There is no anonymous fallback: Module 1 (Roles, Access &amp; Audit Log) replaced the old Development one.
+    /// </summary>
     public static class SafetyAccess
     {
-        public static bool IsStaff(ClaimsPrincipal? user, IHostEnvironment env)
+        public static bool IsStaff(ClaimsPrincipal? user)
         {
-            if (user?.Identity?.IsAuthenticated == true)
-            {
-                return user.IsInRole("Pharmacist") || user.IsInRole("Admin");
-            }
+            if (user?.Identity?.IsAuthenticated != true) return false;
 
-            // TODO: when every page requires login, remove this. Until then the team demo
-            // (no login, Development only) can open the staff screens like the other modules' staff pages.
-            return env.IsDevelopment();
+            return user.IsInRole("Pharmacist") || user.IsInRole("Admin");
         }
     }
 }

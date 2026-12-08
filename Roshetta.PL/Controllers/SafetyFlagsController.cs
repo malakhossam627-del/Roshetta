@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.DTOs.Safety;
 using Roshetta.BLL.Services.Interfaces;
@@ -5,7 +6,8 @@ using Roshetta.BLL.Services.Safety;
 
 namespace Roshetta.PL.Controllers
 {
-    // TODO(Account module): add [Authorize(Roles = "Pharmacist,Admin")] once authentication is configured.
+    // Module 1 (Roles, Access & Audit Log): real role check. A signed-in Customer is sent to /Account/AccessDenied.
+    [Authorize(Roles = "Pharmacist,Admin")]
     public class SafetyFlagsController : StaffControllerBase
     {
         private readonly ISafetyFlagService _flags;

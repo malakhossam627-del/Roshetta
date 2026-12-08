@@ -1,7 +1,6 @@
-@inject Microsoft.Extensions.Hosting.IHostEnvironment SafetyEnv
 @{
     var tab = ViewData["SafetyTab"] as string ?? string.Empty;
-    var isStaff = Roshetta.PL.Services.SafetyAccess.IsStaff(User, SafetyEnv);
+    var isStaff = Roshetta.PL.Services.SafetyAccess.IsStaff(User);
 }
 <link rel="stylesheet" href="~/css/safety-module.css" asp-append-version="true" />
 <nav class="safety-tabs" aria-label="AI assistant and medication safety">

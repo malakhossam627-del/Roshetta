@@ -12,6 +12,8 @@ namespace Roshetta.BLL.DTOs
         public int LowStockCount { get; set; }
         public int OutOfStockCount { get; set; }
         public int PendingMedicineReviews { get; set; }
+        // Safety flags are raised per customer, not per pharmacy, so this counts every open flag.
+        public int OpenSafetyFlags { get; set; }
         public decimal RevenueToday { get; set; }
         public List<PharmacistOrderSummaryDto> RecentOrders { get; set; } = new();
         public List<InventoryItemDto> LowStockItems { get; set; } = new();

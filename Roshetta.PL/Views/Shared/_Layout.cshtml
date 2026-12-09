@@ -86,6 +86,16 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Pharmacist") || User.IsInRole("Admin")))
+                {
+                    <!-- Central pharmacy screens (dashboard at /Admin, stock, orders, medicine review). -->
+                    <li>
+                        <a asp-controller="PharmacyDashboard" asp-action="Index" class="sidebar-link @(currentController == "PharmacyDashboard" || currentController == "Inventory" || currentController == "PharmacistOrders" || currentController == "MedicineReview" ? "active" : "")">
+                            <i class="bi bi-shop"></i>
+                            <span>Pharmacy Admin</span>
+                        </a>
+                    </li>
+                }
                 @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
                 {
                     <!-- Admin only (module 1b: roles, access and audit log). Shown to nobody else. -->

@@ -1,12 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.Services;
 using Roshetta.BLL.ViewModels;
 using Roshetta.PL.Services;
-// using Microsoft.AspNetCore.Authorization;
 
 namespace Roshetta.PL.Controllers
 {
-    // [Authorize(Roles = "Admin")]   // TODO: enable together with MedicineAdminController
+    // Products belong to the medicine they are sold under, so this follows MedicineAdminController.
+    [Authorize(Roles = "Admin,Pharmacist")]
     public class ProductAdminController : Controller
     {
         private readonly IProductAdminService _service;

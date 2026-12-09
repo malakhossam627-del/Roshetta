@@ -112,6 +112,7 @@ namespace Roshetta.PL
                 PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 CatalogSeeder.Seed(dbContext); // runs only if no medicines were seeded above
                 ProductImageLinker.Link(dbContext, app.Environment.WebRootPath);
+                MedicationDemoSeeder.SeedAsync(dbContext).GetAwaiter().GetResult(); // demo plans + dose history
             }
             catch (Exception ex)
             {

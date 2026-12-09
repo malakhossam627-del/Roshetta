@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
 using Roshetta.BLL.Services.Interfaces;
+using Roshetta.BLL.Services.Medication;
 using Roshetta.PL.Models;
 using System.Diagnostics;
 using System.Linq;
@@ -15,15 +16,21 @@ namespace Roshetta.PL.Controllers
         private readonly RoshettaDbContext _context;
         private readonly ICartService _cartService;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IPharmacyScopeService _pharmacyScopeService;
+        private readonly IDoseEventService _doseEvents;
 
         public HomeController(
             RoshettaDbContext context,
             ICartService cartService,
-            ICurrentUserService currentUserService)
+            ICurrentUserService currentUserService,
+            IPharmacyScopeService pharmacyScopeService,
+            IDoseEventService doseEvents)
         {
             _context = context;
             _cartService = cartService;
             _currentUserService = currentUserService;
+            _pharmacyScopeService = pharmacyScopeService;
+            _doseEvents = doseEvents;
         }
 
         // Dashboard View (Wireframe - 3)
@@ -36,7 +43,15 @@ namespace Roshetta.PL.Controllers
 
             // Staff accounts work in their own area, the same place login sends them.
             if (User.IsInRole("Admin")) return RedirectToAction("Index", "UserAdmin");
-            if (User.IsInRole("Pharmacist")) return RedirectToAction("Index", "PharmacyDashboard");
+
+            // A pharmacist only goes to the pharmacy dashboard when that dashboard has a pharmacy to
+            // render. Without one it redirects back here, so the two screens would bounce forever;
+            // in that case fall through to the normal dashboard below.
+            if (User.IsInRole("Pharmacist") &&
+                await _pharmacyScopeService.GetPharmacyIdAsync(_currentUserService.GetCurrentUserId()) != null)
+            {
+                return RedirectToAction("Index", "PharmacyDashboard");
+            }
 
             var userId = _currentUserService.GetCurrentUserId();
             var orders = await _context.CustomerOrders
@@ -56,6 +71,25 @@ namespace Roshetta.PL.Controllers
             ViewBag.ActiveOrdersCount = await _context.CustomerOrders.CountAsync(o => o.CustomerUserId == userId && o.Status != "Delivered" && o.Status != "Cancelled");
             ViewBag.MedicinesCount = await _context.Inventories.CountAsync();
             ViewBag.UserName = _currentUserService.GetCurrentUserName();
+
+            // The dashboard shows this account's own numbers, never a stand-in set.
+            ViewBag.ActivePlansCount = await _context.MedicationPlans
+                .CountAsync(p => p.UserId == userId && p.Status == "Active");
+
+            var today = await _doseEvents.GetDayAsync(userId, null);
+            ViewBag.TodayDoses = today.Events;
+
+            // Adherence: of the doses that came due in the last 30 days, how many were marked taken.
+            var nowUtc = DateTime.UtcNow;
+            var sinceUtc = nowUtc.AddDays(-30);
+            var dueStatuses = await _context.DoseEvents.AsNoTracking()
+                .Where(e => e.Schedule.IsActive && e.Schedule.PlanItem.Plan.UserId == userId
+                            && e.ScheduledAtUtc >= sinceUtc && e.ScheduledAtUtc <= nowUtc)
+                .Select(e => e.Status)
+                .ToListAsync();
+            ViewBag.AdherenceRate = dueStatuses.Count == 0
+                ? (int?)null
+                : (int)Math.Round(100.0 * dueStatuses.Count(s => s == "Taken") / dueStatuses.Count);
 
             return View(medicines);
         }

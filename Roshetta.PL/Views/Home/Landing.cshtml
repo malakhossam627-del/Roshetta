@@ -17,9 +17,9 @@
 
         <nav class="lp-nav" aria-label="Main">
             <a class="lp-nav-link lp-nav-home" asp-controller="Home" asp-action="Index">Home</a>
-            <a class="lp-nav-link lp-nav-pharmacy" asp-controller="Home" asp-action="Pharmacy">Pharmacy</a>
-            <a class="lp-nav-link lp-nav-meds" asp-controller="MedicationPlans" asp-action="Index">My Medications</a>
-            <a class="lp-nav-link lp-nav-ai" asp-controller="Assistant" asp-action="Index">AI Assistant</a>
+            <a class="lp-nav-link lp-nav-pharmacy" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Home/Pharmacy">Pharmacy</a>
+            <a class="lp-nav-link lp-nav-meds" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/MedicationPlans">My Medications</a>
+            <a class="lp-nav-link lp-nav-ai" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Assistant">AI Assistant</a>
             <a class="lp-nav-link lp-nav-about" href="#features">About</a>
         </nav>
 
@@ -31,10 +31,13 @@
         <h1 class="lp-title">Smart Online Pharmacy &amp; Medication Management</h1>
         <p class="lp-sub">Your trusted partner for safe, easy and smart medication management .</p>
 
-        <a class="lp-btn lp-btn-primary" asp-controller="Home" asp-action="Pharmacy">
+        <!-- Every action needs an account, so the calls to action lead to sign-in and come back here after it. -->
+        <a class="lp-btn lp-btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Home/Pharmacy">
             <i class="bi bi-cart3"></i> Browse Medicines
         </a>
-        <a class="lp-btn lp-btn-secondary" href="#features">Learn More</a>
+        <a class="lp-btn lp-btn-secondary" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus"></i> Register
+        </a>
 
         <div class="lp-dots" aria-hidden="true">
             <span class="d1"></span><span class="d2"></span><span class="d3"></span><span class="d4"></span>

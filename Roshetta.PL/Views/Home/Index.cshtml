@@ -1,8 +1,12 @@
 @model List<Rosetta.DAL.Entites.Pharmacy.Inventory>
+@using Roshetta.BLL.ViewModels.Medication
 @{
     ViewData["Title"] = "Dashboard";
-    var userName = ViewBag.UserName as string ?? "Nourhan Gamal";
-    var firstName = userName.Split(' ')[0];
+    // Always the signed-in account's own name; there is no stand-in name for anyone else.
+    var userName = ViewBag.UserName as string;
+    var firstName = string.IsNullOrWhiteSpace(userName) ? "there" : userName.Split(' ')[0];
+    int? adherence = ViewBag.AdherenceRate as int?;
+    var todayDoses = ViewBag.TodayDoses as List<DoseEventVm> ?? new List<DoseEventVm>();
 }
 
 <div class="container-fluid p-0">
@@ -25,7 +29,7 @@
                     <div class="stat-circle-icon" style="background-color: #E0F2FE; color: #0284C7;">
                         <i class="bi bi-cart3"></i>
                     </div>
-                    <div class="stat-val-mockup">3</div>
+                    <div class="stat-val-mockup">@(ViewBag.TotalOrdersCount ?? 0)</div>
                     <div class="stat-label-mockup">Total Orders</div>
                 </div>
             </a>
@@ -38,7 +42,7 @@
                     <div class="stat-circle-icon" style="background-color: #E0F7FA; color: #0F6B8D;">
                         <i class="bi bi-capsule"></i>
                     </div>
-                    <div class="stat-val-mockup">2</div>
+                    <div class="stat-val-mockup">@(ViewBag.ActivePlansCount ?? 0)</div>
                     <div class="stat-label-mockup">Active Plans</div>
                 </div>
             </a>
@@ -50,20 +54,22 @@
                 <div class="stat-circle-icon" style="background-color: #DCFCE7; color: var(--success-green);">
                     <i class="bi bi-check-lg"></i>
                 </div>
-                <div class="stat-val-mockup">95%</div>
+                <div class="stat-val-mockup">@(adherence.HasValue ? adherence.Value + "%" : "--")</div>
                 <div class="stat-label-mockup">Adherence Rate</div>
             </div>
         </div>
 
-        <!-- Card 4: Your Rating -->
+        <!-- Card 4: Active Orders -->
         <div class="col-6 col-md-3">
-            <div class="stat-card-mockup">
-                <div class="stat-circle-icon" style="background-color: #FEF3C7; color: #F59E0B;">
-                    <i class="bi bi-star-fill"></i>
+            <a asp-controller="Orders" asp-action="Index" class="text-decoration-none d-block h-100">
+                <div class="stat-card-mockup">
+                    <div class="stat-circle-icon" style="background-color: #FEF3C7; color: #F59E0B;">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="stat-val-mockup">@(ViewBag.ActiveOrdersCount ?? 0)</div>
+                    <div class="stat-label-mockup">Active Orders</div>
                 </div>
-                <div class="stat-val-mockup">4.5</div>
-                <div class="stat-label-mockup">Your Rating</div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -80,33 +86,46 @@
                     </a>
                 </div>
 
-                <!-- Dose 1: Vitamin D (Taken) -->
-                <div class="med-item-row">
-                    <div>
-                        <div class="med-item-name">Vitamin D</div>
-                        <div class="med-item-meta">8:00 AM - 1 Tablet</div>
-                    </div>
-                    <div class="pill-toggle-taken" id="pillVitaminD">
-                        <span>Taken</span>
-                        <span class="circle-check-green">
-                            <i class="bi bi-check-lg"></i>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Dose 2: Blood Pressure pill (Take) -->
-                <div class="med-item-row">
-                    <div>
-                        <div class="med-item-name">Blood Pressure pill</div>
-                        <div class="med-item-meta">8:00 AM - 1 Tablet</div>
-                    </div>
-                    <a href="javascript:void(0);" class="pill-toggle-take" id="pillBp" onclick="toggleDose(this)">
-                        <span>Take</span>
-                        <span class="circle-clock-blue">
-                            <i class="bi bi-clock"></i>
-                        </span>
-                    </a>
-                </div>
+                <!-- The doses scheduled for this account today, straight from the medication plan -->
+                @if (!todayDoses.Any())
+                {
+                    <p class="text-secondary mb-0 py-2">
+                        No doses scheduled today.
+                        <a asp-controller="MedicationPlans" asp-action="Create" style="color: var(--primary-blue); font-weight: 600;">Add a medication</a>
+                    </p>
+                }
+                else
+                {
+                    foreach (var dose in todayDoses.Take(4))
+                    {
+                        <div class="med-item-row">
+                            <div>
+                                <div class="med-item-name">@dose.MedicineName</div>
+                                <div class="med-item-meta">@dose.ScheduledAt.ToString("hh:mm tt") - @dose.DoseText</div>
+                            </div>
+                            @if (dose.Status == "Taken")
+                            {
+                                <div class="pill-toggle-taken">
+                                    <span>Taken</span>
+                                    <span class="circle-check-green">
+                                        <i class="bi bi-check-lg"></i>
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="DoseEvents" asp-action="MarkTaken" asp-route-id="@dose.Id" method="post" class="m-0">
+                                    <button type="submit" class="pill-toggle-take" style="border: 0; background: none; padding: 0;" title="Mark this dose as taken">
+                                        <span>Take</span>
+                                        <span class="circle-clock-blue">
+                                            <i class="bi bi-clock"></i>
+                                        </span>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                }
             </div>
         </div>
 
@@ -186,13 +205,6 @@
 
 @section Scripts {
     <script>
-        function toggleDose(btn) {
-            var $btn = $(btn);
-            $btn.removeClass('pill-toggle-take').addClass('pill-toggle-taken');
-            $btn.html('<span>Taken</span><span class="circle-check-green"><i class="bi bi-check-lg"></i></span>');
-            $btn.removeAttr('onclick');
-        }
-
         $(document).ready(function() {
             $('.add-to-cart-form').on('submit', function(e) {
                 e.preventDefault();

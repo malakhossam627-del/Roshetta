@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
 using Rosetta.DAL.Data.Seed;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -9,6 +9,7 @@ using Roshetta.BLL.Services.DataSeeder;
 using Roshetta.PL.Services;
 using Roshetta.BLL.Services.Safety;
 using Roshetta.BLL.Services.Access;
+using Roshetta.BLL.DependencyInjection;
 
 namespace Roshetta.PL
 {
@@ -76,6 +77,9 @@ namespace Roshetta.PL
             builder.Services.AddScoped<IInventoryService, InventoryService>();
             builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
             builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
+
+            // Medication Plans & Reminders (Yahya)
+            builder.Services.AddMedicationModule();
 
             // Module 6: AI Assistant & Medication Safety
             builder.Services.AddSafetyModule(builder.Configuration);

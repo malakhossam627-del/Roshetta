@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
@@ -26,8 +27,17 @@ namespace Roshetta.PL.Controllers
         }
 
         // Dashboard View (Wireframe - 3)
+        // Public landing page for visitors; the dashboard for signed-in users.
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
+            if (User.Identity?.IsAuthenticated != true)
+                return View("Landing");
+
+            // Staff accounts work in their own area, the same place login sends them.
+            if (User.IsInRole("Admin")) return RedirectToAction("Index", "UserAdmin");
+            if (User.IsInRole("Pharmacist")) return RedirectToAction("Index", "PharmacyDashboard");
+
             var userId = _currentUserService.GetCurrentUserId();
             var orders = await _context.CustomerOrders
                 .Where(o => o.CustomerUserId == userId)
@@ -50,31 +60,45 @@ namespace Roshetta.PL.Controllers
             return View(medicines);
         }
 
-        // Pharmacy Catalog View (Wireframe - 4)
-        public async Task<IActionResult> Pharmacy(string? category = "All")
+        // Words used to sort medicines into the category pills. The database has no category column,
+        // so this works on names and intended use and needs no schema change.
+        private static readonly Dictionary<string, string[]> CategoryKeywords = new()
         {
-            var query = _context.Inventories
+            ["Pain Relief"]  = new[] { "panadol", "paracetamol", "brufen", "ibuprofen", "cataflam", "diclofenac", "pain", "fever" },
+            ["Antibiotics"]  = new[] { "augmentin", "amoxicillin", "antibiotic", "infection", "bacteria" },
+            ["Heart Health"] = new[] { "concor", "bisoprolol", "heart", "blood pressure", "cardio" },
+            ["Digestive"]    = new[] { "antinal", "nifuroxazide", "diarrhea", "diarrhoea", "stomach", "digest", "acid", "ulcer" },
+            ["Supplements"]  = new[] { "limitless", "omega", "retard", "vitamin", "supplement", "devarol" }
+        };
+
+        // Pharmacy Catalog View (Wireframe - 4)
+        public async Task<IActionResult> Pharmacy(string? category = "All", string? search = null)
+        {
+            var all = await _context.Inventories
+                .AsNoTracking()
                 .Include(i => i.Product)
                     .ThenInclude(p => p.Medicine)
-                .Where(i => i.Product.IsActive);
+                .Where(i => i.Product.IsActive)
+                .ToListAsync();
 
-            if (!string.IsNullOrEmpty(category) && category != "All")
+            string Text(Rosetta.DAL.Entites.Pharmacy.Inventory i) => string.Join(" ",
+                i.Product.BrandNameEn, i.Product.BrandNameAr, i.Product.Medicine.NameEn,
+                i.Product.Medicine.NameAr, i.Product.Medicine.IntendedUse).ToLowerInvariant();
+
+            IEnumerable<Rosetta.DAL.Entites.Pharmacy.Inventory> items = all;
+
+            if (!string.IsNullOrEmpty(category) && CategoryKeywords.TryGetValue(category, out var words))
+                items = items.Where(i => { var t = Text(i); return words.Any(w => t.Contains(w)); });
+
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                if (category == "Pain Relief")
-                    query = query.Where(i => i.Product.BrandNameEn!.Contains("Panadol") || i.Product.Medicine.NameEn.Contains("Panadol"));
-                else if (category == "Antibiotics")
-                    query = query.Where(i => i.Product.BrandNameEn!.Contains("Augmentin") || i.Product.Medicine.PrescriptionType == "Rx");
-                else if (category == "Heart Health")
-                    query = query.Where(i => i.Product.BrandNameEn!.Contains("Concor"));
-                else if (category == "Digestive")
-                    query = query.Where(i => i.Product.BrandNameEn!.Contains("Antinal"));
-                else if (category == "Supplements")
-                    query = query.Where(i => i.Product.BrandNameEn!.Contains("Limitless") || i.Product.BrandNameEn!.Contains("Retard"));
+                var term = search.Trim().ToLowerInvariant();
+                items = items.Where(i => Text(i).Contains(term));
             }
 
-            var items = await query.ToListAsync();
             ViewBag.ActiveCategory = category ?? "All";
-            return View(items);
+            ViewBag.Search = search?.Trim();
+            return View(items.ToList());
         }
 
         // My Medication Plan View (Wireframe - 5)
@@ -84,17 +108,11 @@ namespace Roshetta.PL.Controllers
             return View();
         }
 
-        // Landing Page View (Wireframe - 1)
-        public async Task<IActionResult> Landing()
+        // Public landing page (new design). It needs no data, so anyone can open it.
+        [AllowAnonymous]
+        public IActionResult Landing()
         {
-            var medicines = await _context.Inventories
-                .Include(i => i.Product)
-                    .ThenInclude(p => p.Medicine)
-                .Where(i => i.Product.IsActive)
-                .Take(6)
-                .ToListAsync();
-
-            return View(medicines);
+            return View();
         }
 
         public IActionResult Privacy()
@@ -102,6 +120,7 @@ namespace Roshetta.PL.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

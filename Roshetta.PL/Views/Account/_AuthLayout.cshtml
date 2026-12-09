@@ -25,6 +25,7 @@
 
         <!-- Right: form panel -->
         <div class="auth-form-side">
+            <button type="button" class="auth-back" onclick="if (history.length > 1) { history.back(); }" aria-label="Go back" title="Back">&#8592;</button>
             <div class="auth-form-box">
                 @RenderBody()
             </div>

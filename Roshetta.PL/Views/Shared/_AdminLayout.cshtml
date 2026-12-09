@@ -41,12 +41,18 @@
                     <i class="bi bi-list fs-2" style="color: var(--dark-navy);"></i>
                 </button>
 
+                <div class="topbar-left">
+                <button type="button" class="topbar-back-btn" onclick="roshettaGoBack()" aria-label="Go back" title="Back">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+
                 <!-- Search Input Bar -->
                 <form asp-controller="MedicineAdmin" asp-action="Index" method="get" class="topbar-search-box">
                     <i class="bi bi-search search-icon-left"></i>
                     <input type="text" name="term" class="topbar-search-input" placeholder="Search medicines..." id="topSearchInput" />
                     <i class="bi bi-search search-icon-right"></i>
                 </form>
+                </div>
 
                 <!-- Topbar Actions -->
                 <div class="topbar-actions">
@@ -154,5 +160,15 @@
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        // Back button: go to the previous page; if there is none (new tab), go to the staff dashboard.
+        function roshettaGoBack() {
+            if (document.referrer && document.referrer.indexOf(location.host) !== -1 && history.length > 1) {
+                history.back();
+            } else {
+                window.location.href = '@Url.Action("Index", "PharmacyDashboard")';
+            }
+        }
+    </script>
 </body>
 </html>

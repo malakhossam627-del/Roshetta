@@ -96,9 +96,9 @@
                     </div>
                     <div class="rosetta-card-body">
                         <!-- Cash on Delivery (Standard) -->
-                        <div class="p-3 mb-3 rounded-3 border d-flex align-items-center justify-content-between" style="border-color: var(--primary-blue) !important; background-color: var(--primary-blue-subtle);">
+                        <div id="payCodBox" class="p-3 mb-3 rounded-3 border d-flex align-items-center justify-content-between">
                             <div class="form-check d-flex align-items-center gap-3 mb-0">
-                                <input class="form-check-input mt-0" type="radio" asp-for="PaymentMethod" value="Cash on Delivery" id="payCod" checked />
+                                <input class="form-check-input mt-0" type="radio" asp-for="PaymentMethod" value="Cash on Delivery" id="payCod" />
                                 <label class="form-check-label d-flex align-items-center gap-3 cursor-pointer" for="payCod">
                                     <i class="bi bi-cash-stack fs-3" style="color: var(--primary-blue);"></i>
                                     <div>
@@ -110,16 +110,54 @@
                             <span class="badge" style="background-color: var(--soft-green); color: #166534;">Recommended</span>
                         </div>
 
-                        <!-- Card in Test Mode -->
-                        <div class="p-3 rounded-3 border d-flex align-items-center justify-content-between opacity-75" style="border-color: var(--border-color); background-color: #fff;">
-                            <div class="form-check d-flex align-items-center gap-3 mb-0">
-                                <input class="form-check-input mt-0" type="radio" asp-for="PaymentMethod" value="Online Card" id="payCard" disabled />
-                                <label class="form-check-label text-muted" for="payCard">
-                                    <div class="fw-semibold">Credit / Debit Card (Meeza, Visa, Mastercard)</div>
-                                    <div class="small">Online payment gateway (Coming in Stretch Release).</div>
-                                </label>
+                        <!-- Card payment (test mode) -->
+                        <div id="payCardBox" class="p-3 rounded-3 border">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="form-check d-flex align-items-center gap-3 mb-0">
+                                    <input class="form-check-input mt-0" type="radio" asp-for="PaymentMethod" value="Online Card" id="payCard" />
+                                    <label class="form-check-label d-flex align-items-center gap-3" for="payCard">
+                                        <i class="bi bi-credit-card-2-front fs-3" style="color: var(--primary-blue);"></i>
+                                        <div>
+                                            <div class="fw-bold" style="color: var(--dark-navy);">Credit / Debit Card (Visa, Mastercard, Meeza)</div>
+                                            <div class="text-secondary small">Pay now with your card.</div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <span class="badge bg-secondary text-white small">Test mode</span>
                             </div>
-                            <span class="badge bg-secondary text-white small">Coming Soon</span>
+
+                            <div id="cardFields" class="mt-3" style="display: none;">
+                                <div class="alert alert-info small py-2 mb-3">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Test mode: no real payment is made and your card details are not saved.
+                                    Use <strong>4242 4242 4242 4242</strong>, any future date and any 3-digit code.
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label asp-for="CardHolderName" class="form-label-rosetta"></label>
+                                        <input asp-for="CardHolderName" class="form-control form-control-rosetta" autocomplete="cc-name" placeholder="As written on the card" />
+                                        <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="CardNumber" class="form-label-rosetta">Card number</label>
+                                        <input id="CardNumber" name="CardNumber" type="text" inputmode="numeric" autocomplete="cc-number"
+                                               maxlength="23" class="form-control form-control-rosetta" placeholder="1234 5678 9012 3456" />
+                                        <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="CardExpiry" class="form-label-rosetta">Expiry (MM/YY)</label>
+                                        <input id="CardExpiry" name="CardExpiry" type="text" inputmode="numeric" autocomplete="cc-exp"
+                                               maxlength="5" class="form-control form-control-rosetta" placeholder="MM/YY" />
+                                        <span asp-validation-for="CardExpiry" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="CardCvv" class="form-label-rosetta">Security code (CVV)</label>
+                                        <input id="CardCvv" name="CardCvv" type="password" inputmode="numeric" autocomplete="cc-csc"
+                                               maxlength="4" class="form-control form-control-rosetta" placeholder="123" />
+                                        <span asp-validation-for="CardCvv" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -211,4 +249,42 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var cod = document.getElementById('payCod');
+            var card = document.getElementById('payCard');
+            var codBox = document.getElementById('payCodBox');
+            var cardBox = document.getElementById('payCardBox');
+            var fields = document.getElementById('cardFields');
+            var number = document.getElementById('CardNumber');
+            var expiry = document.getElementById('CardExpiry');
+            var cvv = document.getElementById('CardCvv');
+
+            function paint(box, on) {
+                box.style.borderColor = on ? 'var(--primary-blue)' : 'var(--border-color)';
+                box.style.backgroundColor = on ? 'var(--primary-blue-subtle)' : '#fff';
+            }
+            function sync() {
+                var useCard = card.checked;
+                fields.style.display = useCard ? 'block' : 'none';
+                paint(codBox, !useCard);
+                paint(cardBox, useCard);
+            }
+            cod.addEventListener('change', sync);
+            card.addEventListener('change', sync);
+
+            number.addEventListener('input', function () {
+                var d = number.value.replace(/\D/g, '').slice(0, 19);
+                number.value = d.replace(/(.{4})/g, '$1 ').trim();
+            });
+            expiry.addEventListener('input', function () {
+                var d = expiry.value.replace(/\D/g, '').slice(0, 4);
+                expiry.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+            });
+            cvv.addEventListener('input', function () {
+                cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4);
+            });
+            sync();
+        })();
+    </script>
 }

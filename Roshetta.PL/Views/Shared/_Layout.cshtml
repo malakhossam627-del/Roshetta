@@ -50,7 +50,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="javascript:void(0);" onclick="alert('Pharmacy Catalog module (Teammate task)');" class="sidebar-link @(currentController == "Home" && currentAction == "Pharmacy" ? "active" : "")">
+                    <a asp-controller="Home" asp-action="Pharmacy" class="sidebar-link @(currentController == "Home" && currentAction == "Pharmacy" ? "active" : "")">
                         <i class="bi bi-bag"></i>
                         <span>Pharmacy</span>
                     </a>
@@ -145,16 +145,29 @@
         <div class="rosetta-main-content">
             <!-- Top Header Bar -->
             <header class="rosetta-topbar">
+                <div class="topbar-left">
                 <!-- Mobile Sidebar Toggle -->
                 <button class="btn btn-link text-dark p-0 d-lg-none shadow-none me-2" type="button" id="sidebarToggle" aria-label="Toggle Navigation">
                     <i class="bi bi-list fs-2" style="color: var(--dark-navy);"></i>
                 </button>
 
+                @{
+                    var isHome = (ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+                                  && ViewContext.RouteData.Values["action"]?.ToString() == "Index");
+                }
+                @if (!isHome)
+                {
+                    <button type="button" class="topbar-back-btn" onclick="roshettaGoBack()" aria-label="Go back" title="Back">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                }
+
                 <!-- Search Input Bar with dual magnifier icons matching Image 1 -->
-                <div class="topbar-search-box">
+                <form asp-controller="Home" asp-action="Pharmacy" method="get" class="topbar-search-box" role="search">
                     <i class="bi bi-search search-icon-left"></i>
-                    <input type="text" class="topbar-search-input" placeholder="Search medicines..." id="topSearchInput" />
-                    <i class="bi bi-search search-icon-right"></i>
+                    <input type="text" name="search" value="@(Context.Request.Query["search"].ToString())" class="topbar-search-input" placeholder="Search medicines..." id="topSearchInput" autocomplete="off" />
+                    <button type="submit" class="search-icon-right" aria-label="Search" style="background: none; border: 0; padding: 0; cursor: pointer;"><i class="bi bi-search"></i></button>
+                </form>
                 </div>
 
                 <!-- Topbar Actions -->
@@ -195,9 +208,11 @@
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" asp-controller="Home" asp-action="Index">
-                                    <i class="bi bi-house me-2 text-secondary"></i>Landing Page
-                                </a>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item py-2">
+                                        <i class="bi bi-box-arrow-left me-2 text-danger"></i>Log out
+                                    </button>
+                                </form>
                             </li>
                         </ul>
                     </div>
@@ -235,6 +250,16 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Back button: go to the previous page; if there is none (new tab), go Home.
+        function roshettaGoBack() {
+            if (document.referrer && document.referrer.indexOf(location.host) !== -1 && history.length > 1) {
+                history.back();
+            } else {
+                window.location.href = '@Url.Action("Index", "Home")';
+            }
+        }
+    </script>
 
     <script>
         // Mobile sidebar toggle

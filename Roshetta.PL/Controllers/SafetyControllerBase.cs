@@ -18,8 +18,7 @@ namespace Roshetta.PL.Controllers
         // Same service the cart/orders modules use (login claim, or demo user 1 when nobody is signed in).
         protected int CurrentUserId => _currentUser.GetCurrentUserId();
 
-        protected bool IsStaff =>
-            SafetyAccess.IsStaff(User, HttpContext.RequestServices.GetRequiredService<IHostEnvironment>());
+        protected bool IsStaff => SafetyAccess.IsStaff(User);
 
         protected bool IsAjax =>
             string.Equals(Request.Headers["X-Requested-With"].ToString(), "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);

@@ -41,7 +41,7 @@ namespace Roshetta.PL.Controllers
             }
 
             await SignInAsync(result.User!, isPersistent: false);
-            return RedirectToAction("Index", "Home");
+            return RedirectAfterLogin(result.User!);
         }
 
         // GET: /Account/Login
@@ -73,9 +73,26 @@ namespace Roshetta.PL.Controllers
             }
 
             await SignInAsync(result.User!, dto.RememberMe);
+            return RedirectAfterLogin(result.User!, returnUrl);
+        }
 
+        // GET: /Account/AccessDenied
+        // The cookie handler sends a signed-in user here when the page needs a role they do not have.
+        [HttpGet]
+        public IActionResult AccessDenied(string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
+
+        /// <summary>Each role lands on the screen it works in, instead of everyone going to the landing page.</summary>
+        private IActionResult RedirectAfterLogin(AuthUserDto user, string? returnUrl = null)
+        {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
+
+            if (user.Roles.Contains("Admin")) return RedirectToAction("Index", "UserAdmin");
+            if (user.Roles.Contains("Pharmacist")) return RedirectToAction("Index", "PharmacyDashboard");
 
             return RedirectToAction("Index", "Home");
         }

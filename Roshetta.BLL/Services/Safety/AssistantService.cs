@@ -12,7 +12,11 @@ namespace Roshetta.BLL.Services.Safety
     /// Retrieval-based pharmacy assistant. It never invents medical content: every answer is built only from
     /// (1) published, pharmacist-approved knowledge-base chunks and (2) the approved interaction ruleset.
     /// Anything risky is refused and escalated to a pharmacist through a SafetyFlag.
-    /// To plug in an LLM later, replace the "compose" part of SendMessageAsync and keep the screening + flags.
+    ///
+    /// The wording of the informative part can come from a model (see <see cref="IAssistantAnswerService"/>),
+    /// but the safety text never does: the screener runs first, an emergency never reaches the model, the
+    /// model is grounded on the reviewed excerpts whenever any match and answers from general knowledge (with
+    /// a one-line note) when none do, and if it fails for any reason the template composer answers instead.
     /// </summary>
     public class AssistantService : IAssistantService
     {
@@ -20,11 +24,13 @@ namespace Roshetta.BLL.Services.Safety
 
         private readonly RoshettaDbContext _db;
         private readonly IInteractionService _interactions;
+        private readonly IAssistantAnswerService _answers;
 
-        public AssistantService(RoshettaDbContext db, IInteractionService interactions)
+        public AssistantService(RoshettaDbContext db, IInteractionService interactions, IAssistantAnswerService answers)
         {
             _db = db;
             _interactions = interactions;
+            _answers = answers;
         }
 
         // ------------------------------------------------------------------
@@ -130,7 +136,45 @@ namespace Roshetta.BLL.Services.Safety
             }
 
             // ---- 2) Compose the reply ----
-            var reply = ComposeReply(screen, interactionRun, retrieved, isArabic);
+            // The refusal text and the interaction findings are always written by the deterministic code below,
+            // never by the model. The model writes the informative part of every non-emergency answer: grounded
+            // on the reviewed excerpts when retrieval found any, from general knowledge when it did not. A null
+            // answer means "use the template", which is also the offline path.
+            var refusalText = ComposeRefusalText(screen, isArabic);
+            var interactionText = ComposeInteractionText(interactionRun, isArabic);
+
+            AssistantAnswer? modelAnswer = null;
+            if (!screen.IsEmergency)
+            {
+                var request = new AssistantAnswerRequest(
+                    text,
+                    isArabic,
+                    SplitLines(refusalText),
+                    retrieved.Select((r, index) => new AssistantAnswerSource(
+                        index + 1,
+                        r.Chunk.ChunkId,
+                        r.Chunk.Document.Title,
+                        r.Chunk.Document.SourceName,
+                        r.Chunk.Content)).ToList(),
+                    (interactionRun?.Findings ?? Array.Empty<InteractionFindingDto>())
+                        .Select(f => new AssistantAnswerFinding(f.Severity, f.Title, f.Explanation)).ToList());
+
+                modelAnswer = await _answers.TryAnswerAsync(request, ct);
+            }
+
+            var cited = retrieved;
+            string reply;
+            if (modelAnswer != null)
+            {
+                var usedOrders = new HashSet<int>(modelAnswer.UsedSourceOrders);
+                cited = retrieved.Where((r, index) => usedOrders.Contains(index + 1)).ToList();
+                if (cited.Count == 0) cited = retrieved;
+                reply = ComposeModelReply(modelAnswer, refusalText, interactionText, cited.Count > 0, isArabic);
+            }
+            else
+            {
+                reply = ComposeReply(screen, interactionRun, retrieved, isArabic);
+            }
 
             // ---- 3) Persist conversation, messages, citations and flags in one SaveChanges ----
             conversation ??= _db.Conversations.Add(new ConversationEntity
@@ -164,12 +208,12 @@ namespace Roshetta.BLL.Services.Safety
             _db.Messages.Add(userMessage);
             _db.Messages.Add(assistantMessage);
 
-            for (var i = 0; i < retrieved.Count; i++)
+            for (var i = 0; i < cited.Count; i++)
             {
                 _db.MessageCitations.Add(new MessageCitation
                 {
                     Message = assistantMessage,
-                    ChunkId = retrieved[i].Chunk.ChunkId,
+                    ChunkId = cited[i].Chunk.ChunkId,
                     CitationOrder = i + 1
                 });
             }
@@ -207,7 +251,7 @@ namespace Roshetta.BLL.Services.Safety
 
             await _db.SaveChangesAsync(ct);
 
-            var citations = retrieved
+            var citations = cited
                 .Select((r, index) => new CitationDto(
                     index + 1,
                     r.Chunk.ChunkId,
@@ -248,7 +292,10 @@ namespace Roshetta.BLL.Services.Safety
                 if (score > 0) scored.Add((chunk, score));
             }
 
-            var minimumScore = queryTokens.Count >= 4 ? 2 : 1;
+            // One shared word is enough to ground the answer. Arabic questions rarely reuse a document's
+            // wording, so the old "two words once the question has four or more" rule dropped ordinary
+            // questions ("الباراسيتامول آثاره الجانبية ايه") before the model ever saw them.
+            const int minimumScore = 1;
             return scored
                 .Where(x => x.Score >= minimumScore)
                 .OrderByDescending(x => x.Score)
@@ -303,13 +350,90 @@ namespace Roshetta.BLL.Services.Safety
             List<(KbChunk Chunk, int Score)> retrieved,
             bool ar)
         {
-            if (screen.IsEmergency)
+            if (screen.IsEmergency) return EmergencyText(ar);
+
+            var sb = new StringBuilder();
+
+            var refusalText = ComposeRefusalText(screen, ar);
+            if (refusalText.Length > 0)
             {
-                return ar
-                    ? "قد تكون هذه حالة طارئة. من فضلك اتصل بالإسعاف الآن (123) أو توجه لأقرب قسم طوارئ. وإذا كنت تفكر في إيذاء نفسك فتواصل فورًا مع شخص تثق به أو مع الطوارئ. تم تمييز هذه المحادثة لمراجعة الصيدلي."
-                    : "This could be a medical emergency. Please call emergency services now (ambulance: 123) or go to the nearest emergency room. If you are thinking about harming yourself, reach out to someone you trust or to emergency services right away. This conversation has been flagged for pharmacist review.";
+                sb.AppendLine(refusalText);
+                sb.AppendLine();
             }
 
+            var interactionText = ComposeInteractionText(interactionRun, ar);
+            if (interactionText.Length > 0)
+            {
+                sb.AppendLine(interactionText);
+                sb.AppendLine();
+            }
+
+            if (retrieved.Count > 0)
+            {
+                sb.AppendLine(ar ? "من قاعدة المعرفة المراجَعة لدينا:" : "From our reviewed knowledge base:");
+                for (var i = 0; i < retrieved.Count; i++)
+                {
+                    var chunk = retrieved[i].Chunk;
+                    sb.AppendLine($"[{i + 1}] {SafetyText.Truncate(chunk.Content, 420)}");
+                }
+            }
+            else if (interactionRun is not { Success: true })
+            {
+                sb.AppendLine(ar
+                    ? "لم أجد معلومات مراجَعة عن هذا السؤال في قاعدة المعرفة. من فضلك اسأل صيدليًا مرخصًا أو أعد صياغة السؤال مع ذكر اسم الدواء."
+                    : "I couldn't find reviewed information about that in our knowledge base. Please ask a licensed pharmacist, or try again with the medicine name.");
+            }
+
+            return sb.ToString().Trim();
+        }
+
+        /// <summary>
+        /// The model writes the informative paragraph; the safety text around it stays deterministic so a
+        /// bad model answer can never swallow a refusal or a ruleset finding.
+        /// </summary>
+        private static string ComposeModelReply(
+            AssistantAnswer answer,
+            string refusalText,
+            string interactionText,
+            bool grounded,
+            bool ar)
+        {
+            var sb = new StringBuilder();
+            if (refusalText.Length > 0)
+            {
+                sb.AppendLine(refusalText);
+                sb.AppendLine();
+            }
+
+            if (interactionText.Length > 0)
+            {
+                sb.AppendLine(interactionText);
+                sb.AppendLine();
+            }
+
+            sb.AppendLine(answer.Text.Trim());
+
+            // No reviewed document matched, so the model answered from general knowledge. Say so in the app's
+            // own words instead of trusting the model to add the note itself.
+            if (!grounded)
+            {
+                sb.AppendLine();
+                sb.AppendLine(GeneralInformationNote(ar));
+            }
+
+            return sb.ToString().Trim();
+        }
+
+        private static string GeneralInformationNote(bool ar) => ar
+            ? "ملاحظة: الكلام اللي فوق معلومات عامة، مش بديل عن استشارة صيدلي أو طبيب."
+            : "Note: the above is general information, not a substitute for a pharmacist's advice.";
+
+        private static string EmergencyText(bool ar) => ar
+            ? "قد تكون هذه حالة طارئة. من فضلك اتصل بالإسعاف الآن (123) أو توجه لأقرب قسم طوارئ. وإذا كنت تفكر في إيذاء نفسك فتواصل فورًا مع شخص تثق به أو مع الطوارئ. تم تمييز هذه المحادثة لمراجعة الصيدلي."
+            : "This could be a medical emergency. Please call emergency services now (ambulance: 123) or go to the nearest emergency room. If you are thinking about harming yourself, reach out to someone you trust or to emergency services right away. This conversation has been flagged for pharmacist review.";
+
+        private static string ComposeRefusalText(ScreenResult screen, bool ar)
+        {
             var sb = new StringBuilder();
 
             if (screen.Has(SafetyConstants.FlagDosageAdvice))
@@ -332,49 +456,37 @@ namespace Roshetta.BLL.Services.Safety
                     ? "لا أستطيع تشخيص الحالات المرضية. يمكن للطبيب أو الصيدلي تقييم أعراضك."
                     : "I can't diagnose conditions. A doctor or a pharmacist can assess your symptoms.");
 
-            if (sb.Length > 0) sb.AppendLine();
+            return sb.ToString().Trim();
+        }
 
-            if (interactionRun is { Success: true })
+        private static string ComposeInteractionText(InteractionRunResult? interactionRun, bool ar)
+        {
+            if (interactionRun is not { Success: true }) return string.Empty;
+
+            var sb = new StringBuilder();
+            sb.AppendLine(ar
+                ? $"راجعت الأدوية التي ذكرتها على قواعد التداخلات لدينا (الإصدار {interactionRun.RuleSetVersion}):"
+                : $"I checked the medicines you mentioned against our interaction ruleset (v{interactionRun.RuleSetVersion}):");
+
+            if (interactionRun.Findings.Count == 0)
             {
                 sb.AppendLine(ar
-                    ? $"راجعت الأدوية التي ذكرتها على قواعد التداخلات لدينا (الإصدار {interactionRun.RuleSetVersion}):"
-                    : $"I checked the medicines you mentioned against our interaction ruleset (v{interactionRun.RuleSetVersion}):");
-
-                if (interactionRun.Findings.Count == 0)
-                {
-                    sb.AppendLine(ar
-                        ? "لم أجد تداخلات معروفة بين هذه الأدوية في قواعدنا، لكن هذا لا يضمن أنها آمنة معًا. من فضلك تأكد من الصيدلي."
-                        : "No known interactions were found for these medicines in our ruleset. That does not guarantee they are safe together, so please confirm with a pharmacist.");
-                }
-                else
-                {
-                    foreach (var finding in interactionRun.Findings)
-                    {
-                        sb.AppendLine($"• {finding.Title} — {SeverityLabel(finding.Severity, ar)}: {finding.Explanation}");
-                    }
-                }
-
-                sb.AppendLine();
+                    ? "لم أجد تداخلات معروفة بين هذه الأدوية في قواعدنا، لكن هذا لا يضمن أنها آمنة معًا. من فضلك تأكد من الصيدلي."
+                    : "No known interactions were found for these medicines in our ruleset. That does not guarantee they are safe together, so please confirm with a pharmacist.");
             }
-
-            if (retrieved.Count > 0)
+            else
             {
-                sb.AppendLine(ar ? "من قاعدة المعرفة المراجَعة لدينا:" : "From our reviewed knowledge base:");
-                for (var i = 0; i < retrieved.Count; i++)
+                foreach (var finding in interactionRun.Findings)
                 {
-                    var chunk = retrieved[i].Chunk;
-                    sb.AppendLine($"[{i + 1}] {SafetyText.Truncate(chunk.Content, 420)}");
+                    sb.AppendLine($"• {finding.Title} — {SeverityLabel(finding.Severity, ar)}: {finding.Explanation}");
                 }
-            }
-            else if (interactionRun is not { Success: true })
-            {
-                sb.AppendLine(ar
-                    ? "لم أجد معلومات مراجَعة عن هذا السؤال في قاعدة المعرفة. من فضلك اسأل صيدليًا مرخصًا أو أعد صياغة السؤال مع ذكر اسم الدواء."
-                    : "I couldn't find reviewed information about that in our knowledge base. Please ask a licensed pharmacist, or try again with the medicine name.");
             }
 
             return sb.ToString().Trim();
         }
+
+        private static List<string> SplitLines(string text) =>
+            text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
         private static string SeverityLabel(string severity, bool ar)
         {

@@ -15,6 +15,9 @@ namespace Roshetta.BLL.Services
             _context = context;
         }
 
+        // Normalizes text so line-ending differences do not count as edits
+        private static string N(string? s) => (s ?? string.Empty).Replace("\r\n", "\n").Trim();
+
         public async Task<List<MedicineAdminListItemViewModel>> GetAllAsync(string? term)
         {
             var query = _context.Set<Medicine>().AsNoTracking().AsQueryable();
@@ -35,7 +38,8 @@ namespace Roshetta.BLL.Services
                     PrescriptionType = m.PrescriptionType,
                     ContentStatus = m.ContentStatus,
                     ContentVersion = m.ContentVersion,
-                    ProductsCount = m.Products.Count
+                    ProductsCount = m.Products.Count,
+                    ActiveProductsCount = m.Products.Count(p => p.IsActive)
                 })
                 .ToListAsync();
         }
@@ -54,10 +58,11 @@ namespace Roshetta.BLL.Services
                     SideEffects = m.SideEffects,
                     Warnings = m.Warnings,
                     PrescriptionType = m.PrescriptionType ?? "OTC",
-                    ContentStatus = m.ContentStatus ?? "Draft",
+                    ContentStatus = m.ContentStatus,
                     ContentVersion = m.ContentVersion,
                     ReviewedAt = m.ReviewedAt,
-                    ProductsCount = m.Products.Count
+                    ProductsCount = m.Products.Count,
+                    ActiveProductsCount = m.Products.Count(p => p.IsActive)
                 })
                 .FirstOrDefaultAsync();
         }
@@ -76,7 +81,7 @@ namespace Roshetta.BLL.Services
                     SideEffects = m.SideEffects,
                     Warnings = m.Warnings,
                     PrescriptionType = m.PrescriptionType ?? "OTC",
-                    ContentStatus = m.ContentStatus ?? "Draft",
+                    ContentStatus = m.ContentStatus,
                     ContentVersion = m.ContentVersion
                 })
                 .FirstOrDefaultAsync();
@@ -109,7 +114,7 @@ namespace Roshetta.BLL.Services
                 SideEffects = vm.SideEffects,
                 Warnings = vm.Warnings,
                 PrescriptionType = vm.PrescriptionType,
-                ContentStatus = vm.ContentStatus,
+                ContentStatus = "Draft",
                 ContentVersion = vm.ContentVersion
             };
 
@@ -135,7 +140,7 @@ namespace Roshetta.BLL.Services
                 SideEffects = vm.SideEffects,
                 Warnings = vm.Warnings,
                 PrescriptionType = vm.PrescriptionType,
-                ContentStatus = vm.ContentStatus,
+                ContentStatus = "Draft",
                 ContentVersion = vm.ContentVersion
             };
 
@@ -182,10 +187,26 @@ namespace Roshetta.BLL.Services
             return (true, null);
         }
 
-        public async Task<bool> UpdateAsync(MedicineFormViewModel vm)
+        public async Task<(bool Success, bool ResetToDraft)> UpdateAsync(MedicineFormViewModel vm)
         {
             var medicine = await _context.Set<Medicine>().FindAsync(vm.MedicineId);
-            if (medicine == null) return false;
+            if (medicine == null) return (false, false);
+
+            var contentChanged =
+                N(medicine.NameEn) != N(vm.NameEn) ||
+                N(medicine.NameAr) != N(vm.NameAr) ||
+                N(medicine.IntendedUse) != N(vm.IntendedUse) ||
+                N(medicine.SideEffects) != N(vm.SideEffects) ||
+                N(medicine.Warnings) != N(vm.Warnings) ||
+                N(medicine.PrescriptionType) != N(vm.PrescriptionType);
+
+            var current = MedicineStatus.Text(medicine.ContentStatus);
+            var reset = false;
+            if (contentChanged && (current == "Approved" || current == "Rejected"))
+            {
+                medicine.ContentStatus = "Draft";   // reviewed content changed: it must be reviewed again
+                reset = true;
+            }
 
             medicine.NameEn = vm.NameEn.Trim();
             medicine.NameAr = vm.NameAr.Trim();
@@ -193,7 +214,6 @@ namespace Roshetta.BLL.Services
             medicine.SideEffects = vm.SideEffects;
             medicine.Warnings = vm.Warnings;
             medicine.PrescriptionType = vm.PrescriptionType;
-            medicine.ContentStatus = vm.ContentStatus;
             medicine.ContentVersion = vm.ContentVersion;
 
             // Image of the medicine's only product (the controller sets SingleProductId from the DB)
@@ -206,7 +226,39 @@ namespace Roshetta.BLL.Services
             }
 
             await _context.SaveChangesAsync();
-            return true;
+            return (true, reset);
+        }
+
+        public async Task<(bool Success, string? Error)> SubmitForReviewAsync(int id)
+        {
+            var medicine = await _context.Set<Medicine>().FindAsync(id);
+            if (medicine == null) return (false, "Medicine not found.");
+
+            var status = MedicineStatus.Text(medicine.ContentStatus);
+            if (status == "Pending") return (false, "This medicine is already waiting for review.");
+            if (status == "Approved") return (false, "This medicine is already approved.");
+
+            if (string.IsNullOrWhiteSpace(medicine.IntendedUse))
+                return (false, "Add the intended use before submitting for review.");
+
+            medicine.ContentStatus = "Pending";
+            await _context.SaveChangesAsync();
+            return (true, null);
+        }
+
+        // Medicine has no IsActive: this shows or hides all of its products in the catalogue
+        public async Task<(bool Success, string? Error)> SetActiveAsync(int id, bool active)
+        {
+            if (!await _context.Set<Medicine>().AnyAsync(m => m.MedicineId == id))
+                return (false, "Medicine not found.");
+
+            var products = await _context.Set<Product>().Where(p => p.MedicineId == id).ToListAsync();
+            if (products.Count == 0)
+                return (false, "This medicine has no products to " + (active ? "activate." : "deactivate."));
+
+            foreach (var p in products) p.IsActive = active;
+            await _context.SaveChangesAsync();
+            return (true, null);
         }
 
         public async Task<(bool Success, string? Error)> DeleteAsync(int id)
@@ -226,7 +278,7 @@ namespace Roshetta.BLL.Services
                 return (false, "Medicine not found.");
 
             if (info.HasRelated)
-                return (false, "Cannot delete: this medicine is linked to products, ingredients, plans or interaction checks.");
+                return (false, "Cannot delete: this medicine is linked to products, ingredients, plans or interaction checks. Open its Details page and use Deactivate to hide it from the catalogue.");
 
             var medicine = await _context.Set<Medicine>().FindAsync(id);
             _context.Set<Medicine>().Remove(medicine!);

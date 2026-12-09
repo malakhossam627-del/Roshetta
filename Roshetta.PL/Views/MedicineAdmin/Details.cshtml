@@ -2,12 +2,49 @@
 
 @{
     ViewData["Title"] = Model.NameEn;
+    var statusText = Roshetta.BLL.ViewModels.MedicineStatus.Text(Model.ContentStatus);
+    var statusClass = Roshetta.BLL.ViewModels.MedicineStatus.BadgeClass(Model.ContentStatus);
+    var canSubmit = Roshetta.BLL.ViewModels.MedicineStatus.CanSubmit(Model.ContentStatus);
 }
 
 <div class="container my-4 rs-admin">
-    <div class="d-flex gap-2 mb-3">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
         <a asp-action="Index" class="btn-rosetta-outline">Back</a>
         <a asp-action="Edit" asp-route-id="@Model.MedicineId" class="btn-rosetta-secondary">Edit</a>
+
+        @if (canSubmit)
+        {
+            <form asp-action="SubmitForReview" asp-route-id="@Model.MedicineId" method="post" class="d-inline">
+                <input type="hidden" name="returnTo" value="details" />
+                <button type="submit" class="btn-rosetta-success">Submit for review</button>
+            </form>
+        }
+
+        @if (Model.ProductsCount > 0)
+        {
+            @if (Model.ActiveProductsCount > 0)
+            {
+                <form asp-action="SetActive" asp-route-id="@Model.MedicineId" asp-route-active="false" method="post" class="d-inline">
+                    <button type="submit" class="btn-rosetta-outline">Deactivate</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="SetActive" asp-route-id="@Model.MedicineId" asp-route-active="true" method="post" class="d-inline">
+                    <button type="submit" class="btn-rosetta-outline">Activate</button>
+                </form>
+            }
+        }
+
         <a asp-action="Delete" asp-route-id="@Model.MedicineId" class="btn-rosetta-danger">Delete</a>
     </div>
 
@@ -16,10 +53,10 @@
         <h5 class="text-muted mb-3">@Model.NameAr</h5>
 
         <p class="mb-1"><strong>Type:</strong> <span class="@(Model.PrescriptionType == "Rx" ? "badge-rx" : "badge-otc")">@Model.PrescriptionType</span></p>
-        <p class="mb-1"><strong>Status:</strong> @Model.ContentStatus</p>
+        <p class="mb-1"><strong>Status:</strong> <span class="rosetta-badge @statusClass">@statusText</span></p>
         <p class="mb-1"><strong>Version:</strong> @(Model.ContentVersion ?? "-")</p>
         <p class="mb-1"><strong>Reviewed at:</strong> @(Model.ReviewedAt?.ToString("yyyy-MM-dd") ?? "-")</p>
-        <p class="mb-3"><strong>Products:</strong> @Model.ProductsCount</p>
+        <p class="mb-3"><strong>Products:</strong> @Model.ActiveProductsCount active of @Model.ProductsCount</p>
 
         <h5>Intended use</h5>
         <p>@(string.IsNullOrEmpty(Model.IntendedUse) ? "Not available." : Model.IntendedUse)</p>
@@ -35,4 +72,3 @@
 @section Scripts {
     <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
 }
-

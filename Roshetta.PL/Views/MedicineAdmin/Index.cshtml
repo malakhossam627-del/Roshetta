@@ -52,9 +52,9 @@
                                 <td>@m.NameEn</td>
                                 <td>@m.NameAr</td>
                                 <td><span class="@(m.PrescriptionType == "Rx" ? "badge-rx" : "badge-otc")">@(m.PrescriptionType ?? "-")</span></td>
-                                <td>@m.ContentStatus</td>
+                                <td><span class="rosetta-badge @Roshetta.BLL.ViewModels.MedicineStatus.BadgeClass(m.ContentStatus)">@Roshetta.BLL.ViewModels.MedicineStatus.Text(m.ContentStatus)</span></td>
                                 <td>@m.ContentVersion</td>
-                                <td>@m.ProductsCount</td>
+                                <td>@m.ActiveProductsCount / @m.ProductsCount</td>
                                 <td class="text-end text-nowrap">
                                     <a asp-action="Details" asp-route-id="@m.MedicineId" class="btn-rosetta-outline">Details</a>
                                     <a asp-action="Edit" asp-route-id="@m.MedicineId" class="btn-rosetta-secondary">Edit</a>
@@ -72,4 +72,5 @@
 @section Scripts {
     <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
 }
+
 

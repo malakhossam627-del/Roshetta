@@ -63,7 +63,7 @@
                                 </td>
                                 <td class="text-end text-nowrap">
                                     <a asp-action="Edit" asp-route-id="@p.ProductId" class="btn-rosetta-secondary">Edit</a>
-                                    <a asp-action="Delete" asp-route-id="@p.ProductId" class="btn-rosetta-danger">Delete</a>
+                                    <form asp-action="SetActive" asp-route-id="@p.ProductId" asp-route-active="@(!p.IsActive)" method="post" class="d-inline"><button type="submit" class="btn-rosetta-outline">@(p.IsActive ? "Deactivate" : "Activate")</button></form> <a asp-action="Delete" asp-route-id="@p.ProductId" class="btn-rosetta-danger">Delete</a>
                                 </td>
                             </tr>
                         }
@@ -77,4 +77,5 @@
 @section Scripts {
     <script src="~/js/catalog-fx.js" asp-append-version="true"></script>
 }
+
 

@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.Services;
 using Roshetta.BLL.ViewModels;
 using Roshetta.PL.Services;
-// using Microsoft.AspNetCore.Authorization;   // enable when Admin access is confirmed
 
 namespace Roshetta.PL.Controllers
 {
-    // [Authorize(Roles = "Admin")]   // TODO: enable after confirming a seeded Admin user
+    [Authorize(Roles = "Admin,Pharmacist")]
     public class MedicineAdminController : Controller
     {
         private readonly IMedicineAdminService _service;
@@ -81,7 +81,7 @@ namespace Roshetta.PL.Controllers
                 return View(vm);
             }
 
-            TempData["Success"] = "Medicine created successfully.";
+            TempData["Success"] = "Medicine created as Draft. Submit it for review so it can appear in the catalogue.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -103,6 +103,7 @@ namespace Roshetta.PL.Controllers
             if (existing == null) return NotFound();
 
             // Server-owned fields: never trust the form
+            vm.ContentStatus = existing.ContentStatus;
             vm.ProductCount = existing.ProductCount;
             vm.SingleProductId = existing.SingleProductId;
             vm.ImageUrl = existing.ImageUrl;
@@ -127,7 +128,7 @@ namespace Roshetta.PL.Controllers
 
             vm.ImageUrl = newUrl;
 
-            var ok = await _service.UpdateAsync(vm);
+            var (ok, resetToDraft) = await _service.UpdateAsync(vm);
             if (!ok)
             {
                 _images.DeleteIfUploaded(uploadedUrl);
@@ -137,8 +138,38 @@ namespace Roshetta.PL.Controllers
             if (newUrl != existing.ImageUrl)
                 _images.DeleteIfUploaded(existing.ImageUrl);
 
-            TempData["Success"] = "Medicine updated successfully.";
+            TempData["Success"] = resetToDraft
+                ? "Medicine updated. Its content changed, so it went back to Draft: submit it for review again."
+                : "Medicine updated successfully.";
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SubmitForReview(int id, string? returnTo)
+        {
+            var (ok, error) = await _service.SubmitForReviewAsync(id);
+
+            if (ok) TempData["Success"] = "Submitted for review. A pharmacist will approve or reject it.";
+            else TempData["Error"] = error;
+
+            return returnTo == "details"
+                ? RedirectToAction(nameof(Details), new { id })
+                : RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetActive(int id, bool active)
+        {
+            var (ok, error) = await _service.SetActiveAsync(id, active);
+
+            if (ok) TempData["Success"] = active
+                ? "Products activated: the medicine is visible again in the catalogue."
+                : "Products deactivated: the medicine is hidden from the catalogue.";
+            else TempData["Error"] = error;
+
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         [HttpGet]

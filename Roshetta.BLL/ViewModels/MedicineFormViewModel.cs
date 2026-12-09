@@ -2,6 +2,21 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Roshetta.BLL.ViewModels
 {
+    public static class MedicineStatus
+    {
+        public static string Text(string? s) => string.IsNullOrWhiteSpace(s) ? "Draft" : s;
+
+        public static string BadgeClass(string? s) => Text(s) switch
+        {
+            "Approved" => "badge-status-delivered",
+            "Pending" => "badge-status-review",
+            "Rejected" => "badge-status-cancelled",
+            _ => "badge-status-placed"
+        };
+
+        public static bool CanSubmit(string? s) => Text(s) is "Draft" or "Rejected";
+    }
+
     public class MedicineFormViewModel
     {
         public int MedicineId { get; set; }
@@ -30,10 +45,8 @@ namespace Roshetta.BLL.ViewModels
         [Display(Name = "Prescription type")]
         public string PrescriptionType { get; set; } = "OTC";
 
-        [Required]
-        [RegularExpression("^(Draft|Approved)$", ErrorMessage = "Must be Draft or Approved")]
-        [Display(Name = "Content status")]
-        public string ContentStatus { get; set; } = "Draft";
+        // Server-owned: changed only by Submit for review and the pharmacist review screen
+        public string? ContentStatus { get; set; }
 
         [StringLength(50)]
         [Display(Name = "Content version")]

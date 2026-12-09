@@ -9,11 +9,13 @@ namespace Roshetta.BLL.ViewModels
         public string? ContentStatus { get; set; }
         public string? ContentVersion { get; set; }
         public int ProductsCount { get; set; }
+        public int ActiveProductsCount { get; set; }
     }
 
     public class MedicineAdminDetailsViewModel : MedicineFormViewModel
     {
         public int ProductsCount { get; set; }
+        public int ActiveProductsCount { get; set; }
         public DateTime? ReviewedAt { get; set; }
     }
 }

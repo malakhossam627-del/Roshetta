@@ -17,7 +17,7 @@ namespace Roshetta.BLL.Services
         {
             return _context.Set<Rosetta.DAL.Entites.Catalog.Product>()
                 .AsNoTracking()
-                .Where(p => p.IsActive)
+                .Where(p => p.IsActive && p.Medicine.ContentStatus == "Approved")
                 .Select(p => new CatalogItemViewModel
                 {
                     ProductId = p.ProductId,
@@ -52,7 +52,7 @@ namespace Roshetta.BLL.Services
         {
             return await _context.Set<Rosetta.DAL.Entites.Catalog.Product>()
                 .AsNoTracking()
-                .Where(p => p.IsActive && p.ProductId == productId)
+                .Where(p => p.IsActive && p.Medicine.ContentStatus == "Approved" && p.ProductId == productId)
                 .Select(p => new CatalogDetailsViewModel
                 {
                     ProductId = p.ProductId,
@@ -93,3 +93,4 @@ namespace Roshetta.BLL.Services
         }
     }
 }
+

@@ -42,14 +42,14 @@
         <span asp-validation-for="PrescriptionType" class="text-danger"></span>
     </div>
 
-    <div class="col-md-4">
-        <label asp-for="ContentStatus" class="form-label-rosetta"></label>
-        <select asp-for="ContentStatus" class="form-select form-control-rosetta">
-            <option value="Draft">Draft</option>
-            <option value="Approved">Approved</option>
-        </select>
-        <span asp-validation-for="ContentStatus" class="text-danger"></span>
-    </div>
+    @if (Model.MedicineId > 0)
+    {
+        <div class="col-md-4">
+            <label class="form-label-rosetta">Content status</label>
+            <div><span class="rosetta-badge @Roshetta.BLL.ViewModels.MedicineStatus.BadgeClass(Model.ContentStatus)">@Roshetta.BLL.ViewModels.MedicineStatus.Text(Model.ContentStatus)</span></div>
+            <div class="form-text">Set through review, not here.</div>
+        </div>
+    }
 
     <div class="col-md-4">
         <label asp-for="ContentVersion" class="form-label-rosetta"></label>
@@ -105,3 +105,4 @@
         </div>
     }
 </div>
+

@@ -1,12 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.Services;
 using Roshetta.BLL.ViewModels;
 using Roshetta.PL.Services;
-// using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Roshetta.PL.Controllers
 {
-    // [Authorize(Roles = "Admin")]   // TODO: enable together with MedicineAdminController
+    [Authorize(Roles = "Admin,Pharmacist")]
     public class ProductAdminController : Controller
     {
         private readonly IProductAdminService _service;
@@ -16,6 +16,20 @@ namespace Roshetta.PL.Controllers
         {
             _service = service;
             _images = images;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetActive(int id, bool active)
+        {
+            var existing = await _service.GetForEditAsync(id);
+            if (existing == null) return NotFound();
+
+            var (ok, error) = await _service.SetActiveAsync(id, active);
+            if (ok) TempData["Success"] = active ? "Product activated." : "Product deactivated (hidden from the catalogue).";
+            else TempData["Error"] = error;
+
+            return RedirectToAction(nameof(Index), new { medicineId = existing.MedicineId });
         }
 
         public async Task<IActionResult> Index(int medicineId)

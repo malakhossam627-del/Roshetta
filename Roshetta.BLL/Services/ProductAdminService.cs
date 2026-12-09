@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Roshetta.BLL.ViewModels;
 using Rosetta.DAL.Data.Contexts;
 using Rosetta.DAL.Entites.Catalog;
@@ -25,6 +25,16 @@ namespace Roshetta.BLL.Services
                 .OrderBy(p => p.PharmacyId)
                 .Select(p => (int?)p.PharmacyId)
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<(bool Success, string? Error)> SetActiveAsync(int productId, bool active)
+        {
+            var product = await _context.Set<Product>().FindAsync(productId);
+            if (product == null) return (false, "Product not found.");
+
+            product.IsActive = active;
+            await _context.SaveChangesAsync();
+            return (true, null);
         }
 
         public async Task<ProductAdminListViewModel?> GetByMedicineAsync(int medicineId)

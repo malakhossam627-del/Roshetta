@@ -37,7 +37,7 @@
 
         <!-- Card 2: Active Plans -->
         <div class="col-6 col-md-3">
-            <a asp-controller="Home" asp-action="Medications" class="text-decoration-none d-block h-100">
+            <a asp-controller="MedicationPlans" asp-action="Index" class="text-decoration-none d-block h-100">
                 <div class="stat-card-mockup">
                     <div class="stat-circle-icon" style="background-color: #E0F7FA; color: #0F6B8D;">
                         <i class="bi bi-capsule"></i>
@@ -80,7 +80,7 @@
             <div class="medications-card-mockup">
                 <div class="medications-card-header">
                     <h2 class="medications-card-title">Today's Medications</h2>
-                    <a asp-controller="Home" asp-action="Medications" class="medications-view-all">
+                    <a asp-controller="DoseEvents" asp-action="Today" class="medications-view-all">
                         <span>View All</span>
                         <i class="bi bi-arrow-right"></i>
                     </a>

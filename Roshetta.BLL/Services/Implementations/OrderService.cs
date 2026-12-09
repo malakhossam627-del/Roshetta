@@ -58,6 +58,8 @@ namespace Roshetta.BLL.Services.Implementations
                 Status = initialStatus,
                 RxReviewStatus = rxStatus,
                 TotalAmount = cart.Total,
+                DeliveryName = string.IsNullOrWhiteSpace(checkoutDto.FullName) ? null : checkoutDto.FullName.Trim(),
+                DeliveryPhone = string.IsNullOrWhiteSpace(checkoutDto.Phone) ? null : checkoutDto.Phone.Trim(),
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -122,7 +124,7 @@ namespace Roshetta.BLL.Services.Implementations
                 Status = initialStatus,
                 Notes = hasRx
                     ? $"Order placed with prescription medicines. Awaiting pharmacist prescription verification. Delivery to: {fullAddress}"
-                    : $"Order placed with Cash on Delivery. Delivery to: {fullAddress}",
+                    : $"Order placed with {checkoutDto.PaymentMethod}. Delivery to: {fullAddress}",
                 ChangedAt = DateTime.UtcNow
             };
             _context.OrderStatusHistories.Add(statusHistory);
@@ -218,8 +220,8 @@ namespace Roshetta.BLL.Services.Implementations
                 DeliveryFee = deliveryFee,
                 PaymentMethod = payment?.Method ?? "Cash on Delivery",
                 PaymentStatus = payment?.Status ?? "Pending",
-                CustomerName = order.CustomerUser.FullName,
-                CustomerPhone = order.CustomerUser.Phone ?? "N/A",
+                CustomerName = order.DeliveryName ?? order.CustomerUser.FullName,
+                CustomerPhone = order.DeliveryPhone ?? order.CustomerUser.Phone ?? "N/A",
                 DeliveryAddress = addressText,
                 PharmacyName = order.Pharmacy.Name,
                 PharmacyPhone = order.Pharmacy.Phone,
@@ -262,7 +264,9 @@ namespace Roshetta.BLL.Services.Implementations
                 ? $"{userAddress.Building}, {userAddress.Street}, {userAddress.City}, {userAddress.Governorate}"
                 : "Standard Delivery Address";
 
-            var estDelivery = order.CreatedAt.AddHours(2).ToString("hh:mm tt, dd MMM yyyy");
+            // Built from the customer's local clock, so the estimate is two hours after the order as
+            // they see it, not the same wall-clock time in UTC.
+            var estDelivery = order.CreatedAt.ToLocalTime().AddHours(2).ToString("hh:mm tt, dd MMM yyyy");
 
             return new OrderTrackingDto
             {

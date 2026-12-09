@@ -47,14 +47,16 @@ namespace Roshetta.PL.Controllers
             var defaultAddress = user?.Addresses.FirstOrDefault(a => a.IsDefault)
                 ?? user?.Addresses.FirstOrDefault();
 
+            // Only what the account actually knows. A customer with no saved address gets empty
+            // fields to fill in, never a made-up address that would be delivered to.
             var checkoutModel = new CheckoutDto
             {
                 FullName = user?.FullName ?? _currentUserService.GetCurrentUserName(),
-                Phone = user?.Phone ?? "01012345678",
+                Phone = user?.Phone ?? string.Empty,
                 Governorate = defaultAddress?.Governorate ?? "Cairo",
-                City = defaultAddress?.City ?? "Zamalek",
-                Street = defaultAddress?.Street ?? "26th of July St.",
-                Building = defaultAddress?.Building ?? "Bldg 14, Apt 4B",
+                City = defaultAddress?.City ?? string.Empty,
+                Street = defaultAddress?.Street ?? string.Empty,
+                Building = defaultAddress?.Building ?? string.Empty,
                 PaymentMethod = "Cash on Delivery",
                 Cart = cart
             };

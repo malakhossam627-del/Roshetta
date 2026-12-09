@@ -89,8 +89,9 @@ namespace Roshetta.BLL.Services.Implementations
             {
                 OrderId = order.OrderId,
                 OrderNumber = order.OrderNumber,
-                CustomerName = order.CustomerUser.FullName,
-                CustomerPhone = order.CustomerUser.Phone,
+                // The delivery the customer actually placed wins over the account name.
+                CustomerName = order.DeliveryName ?? order.CustomerUser.FullName,
+                CustomerPhone = order.DeliveryPhone ?? order.CustomerUser.Phone,
                 Status = order.Status,
                 RxReviewStatus = order.RxReviewStatus,
                 TotalAmount = order.TotalAmount,

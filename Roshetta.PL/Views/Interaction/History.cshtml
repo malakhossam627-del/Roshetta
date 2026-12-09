@@ -2,6 +2,8 @@
 @model IReadOnlyList<InteractionHistoryItemDto>
 @{
     ViewData["Title"] = "My interaction checks";
+    // Staff see their own chrome here; the customer keeps the normal app layout.
+    Layout = (User.IsInRole("Pharmacist") || User.IsInRole("Admin")) ? "_AdminLayout" : "_Layout";
     ViewData["SafetyTab"] = "interaction-history";
 }
 

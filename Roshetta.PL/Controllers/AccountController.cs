@@ -99,6 +99,42 @@ namespace Roshetta.PL.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        // GET: /Account/ChangePassword
+        // The signed-in customer's own password, checked against the stored hash before it changes.
+        [HttpGet]
+        public IActionResult ChangePassword()
+        {
+            if (User.Identity?.IsAuthenticated != true)
+                return RedirectToAction(nameof(Login), new { returnUrl = Url.Action(nameof(ChangePassword)) });
+            return View(new ChangePasswordDto());
+        }
+
+        // POST: /Account/ChangePassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
+        {
+            if (User.Identity?.IsAuthenticated != true)
+                return RedirectToAction(nameof(Login));
+
+            if (!ModelState.IsValid)
+                return View(dto);
+
+            var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(idClaim, out var userId))
+                return RedirectToAction(nameof(Login));
+
+            var result = await _auth.ChangePasswordAsync(userId, dto);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, result.Error!);
+                return View(dto);
+            }
+
+            TempData["SuccessMessage"] = "Your password has been changed.";
+            return RedirectToAction("Index", "Profile");
+        }
+
         // POST: /Account/Logout
         [HttpPost]
         [ValidateAntiForgeryToken]

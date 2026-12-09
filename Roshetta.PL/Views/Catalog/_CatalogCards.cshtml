@@ -57,8 +57,17 @@ else
                     <div class="mb-3">
                         <span class="rosetta-badge @(item.InStock ? "badge-status-delivered" : "badge-status-cancelled")">@(item.InStock ? "In Stock" : "Out of Stock")</span>
                     </div>
-                    <div class="mt-auto">
+                    <div class="mt-auto d-flex gap-2 flex-wrap">
                         <a asp-action="Details" asp-route-id="@item.ProductId" class="btn-rosetta-success">Details</a>
+                        @if (item.InStock)
+                        {
+                            <form asp-action="AddToCart" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                <button type="submit" class="btn-rosetta-success">Add to cart</button>
+                            </form>
+                        }
                     </div>
                 </div>
             </div>

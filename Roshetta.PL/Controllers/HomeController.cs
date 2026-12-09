@@ -135,12 +135,9 @@ namespace Roshetta.PL.Controllers
             return View(items.ToList());
         }
 
-        // My Medication Plan View (Wireframe - 5)
-        public IActionResult Medications()
-        {
-            ViewBag.UserName = _currentUserService.GetCurrentUserName();
-            return View();
-        }
+        // My Medication Plan. The real screen (with the account's own doses) lives in the medication
+        // module, so this address forwards there instead of showing a mockup.
+        public IActionResult Medications() => RedirectToAction("Today", "DoseEvents");
 
         // Public landing page (new design). It needs no data, so anyone can open it.
         [AllowAnonymous]

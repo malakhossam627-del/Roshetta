@@ -56,7 +56,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="javascript:void(0);" onclick="alert('Medication Plan module (Teammate task)');" class="sidebar-link @(currentController == "Home" && currentAction == "Medications" ? "active" : "")">
+                    <a asp-controller="DoseEvents" asp-action="Today" class="sidebar-link @(currentController == "DoseEvents" || currentController == "MedicationPlans" || currentController == "MedicationSchedules" ? "active" : "")">
                         <i class="bi bi-file-earmark-plus"></i>
                         <span>My Medications</span>
                     </a>
@@ -132,7 +132,7 @@
                 <!-- Topbar Actions -->
                 <div class="topbar-actions">
                     <!-- Notification Bell -->
-                    <a href="javascript:void(0);" class="topbar-bell-btn" title="Notifications" onclick="alert('No unread notifications');">
+                    <a asp-controller="Notifications" asp-action="Index" class="topbar-bell-btn" title="Notifications">
                         <i class="bi bi-bell"></i>
                     </a>
 

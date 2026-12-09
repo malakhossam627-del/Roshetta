@@ -25,6 +25,7 @@ namespace Roshetta.BLL.Services.Medication
             var zone = await MedicationTime.ZoneForUserAsync(_db, userId);
             var day = (date ?? MedicationTime.ToLocal(DateTime.UtcNow, zone)).Date;
 
+            await ReleaseDueSnoozesAsync(userId);
             await GenerateAsync(userId, day, zone);
 
             var startUtc = MedicationTime.ToUtc(day, zone);
@@ -131,6 +132,24 @@ namespace Roshetta.BLL.Services.Medication
             _db.DoseEvents
                 .Include(x => x.Schedule).ThenInclude(s => s.PlanItem).ThenInclude(i => i.Plan)
                 .FirstOrDefaultAsync(x => x.DoseEventId == id && x.Schedule.PlanItem.Plan.UserId == userId);
+
+        // A snoozed dose is due again once its snooze time has passed, so it comes back as something to take.
+        private async Task ReleaseDueSnoozesAsync(int userId)
+        {
+            var now = DateTime.UtcNow;
+            var due = await _db.DoseEvents
+                .Where(e => e.Status == "Snoozed" && e.SnoozedUntilUtc != null && e.SnoozedUntilUtc.Value <= now
+                    && e.Schedule.PlanItem.Plan.UserId == userId)
+                .ToListAsync();
+            if (due.Count == 0) return;
+
+            foreach (var e in due)
+            {
+                e.Status = "Pending";
+                e.SnoozedUntilUtc = null;
+            }
+            await _db.SaveChangesAsync();
+        }
 
         // Creates the dose events of one day from the active schedules (safe to call many times).
         private async Task GenerateAsync(int userId, DateTime day, TimeZoneInfo zone)

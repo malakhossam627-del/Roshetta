@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.DTOs;
 using Roshetta.BLL.Services.Interfaces;
 
 namespace Roshetta.PL.Controllers
 {
-    // TODO (after Identity is merged): [Authorize(Roles = "Pharmacist,Admin")]
+    // Stock and prices belong to the pharmacy the signed-in pharmacist works at.
+    [Authorize(Roles = "Pharmacist,Admin")]
     public class InventoryController : Controller
     {
         private readonly IInventoryService _inventoryService;
@@ -23,6 +25,14 @@ namespace Roshetta.PL.Controllers
             return View(model);
         }
 
+        // The restock queue: everything at or below the low-stock threshold, out-of-stock first.
+        [HttpGet]
+        public async Task<IActionResult> LowStock()
+        {
+            var model = await _inventoryService.GetLowStockAsync(_currentUser.GetCurrentUserId());
+            return View(model);
+        }
+
         [HttpGet]
         public async Task<IActionResult> EditStock(int id)
         {
@@ -36,7 +46,7 @@ namespace Roshetta.PL.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateStock(UpdateStockDto dto)
+        public async Task<IActionResult> UpdateStock(UpdateStockDto dto, string? returnUrl = null)
         {
             if (!ModelState.IsValid)
             {
@@ -47,7 +57,11 @@ namespace Roshetta.PL.Controllers
 
             var (success, message) = await _inventoryService.UpdateStockAsync(_currentUser.GetCurrentUserId(), dto);
             TempData[success ? "SuccessMessage" : "ErrorMessage"] = message;
-            return success ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(EditStock), new { id = dto.InventoryId });
+            if (!success) return RedirectToAction(nameof(EditStock), new { id = dto.InventoryId });
+            // The restock queue sends the user back to itself; every other screen returns to the list.
+            return RedirectToAction(Url.IsLocalUrl(returnUrl) && returnUrl!.Contains("LowStock", StringComparison.OrdinalIgnoreCase)
+                ? nameof(LowStock)
+                : nameof(Index));
         }
 
         [HttpPost, ValidateAntiForgeryToken]

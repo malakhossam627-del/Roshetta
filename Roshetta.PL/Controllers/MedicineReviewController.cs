@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.Services.Interfaces;
 
 namespace Roshetta.PL.Controllers
 {
-    // TODO (after Identity is merged): [Authorize(Roles = "Pharmacist,Admin")]
+    [Authorize(Roles = "Pharmacist,Admin")]
     public class MedicineReviewController : Controller
     {
         private readonly IMedicineReviewService _reviewService;

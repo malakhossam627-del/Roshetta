@@ -53,6 +53,11 @@ namespace Roshetta.BLL.Services.Medication
             var (plan, item) = await FindPlanAsync(userId, vm.PlanId);
             if (plan == null || item == null) return ServiceResult.Fail("Plan not found.");
 
+            var clash = await _db.MedicationSchedules
+                .AnyAsync(s => s.IsActive && s.PlanItemId == item.PlanItemId
+                    && s.ScheduleTimes.Any(t => t.LocalTime == vm.TimeOfDay));
+            if (clash) return ServiceResult.Fail("This plan already has a dose at that time.");
+
             var days = DaysMap.ToWeekdays(vm.Days);
             var schedule = new MedicationSchedule
             {
@@ -75,6 +80,11 @@ namespace Roshetta.BLL.Services.Medication
                 .Include(x => x.ScheduleTimes).Include(x => x.Weekdays).Include(x => x.PlanItem)
                 .FirstOrDefaultAsync(x => x.ScheduleId == vm.Id && x.IsActive && x.PlanItem.Plan.UserId == userId);
             if (s == null) return ServiceResult.Fail("Dose time not found.");
+
+            var clash = await _db.MedicationSchedules
+                .AnyAsync(x => x.IsActive && x.ScheduleId != s.ScheduleId && x.PlanItemId == s.PlanItemId
+                    && x.ScheduleTimes.Any(t => t.LocalTime == vm.TimeOfDay));
+            if (clash) return ServiceResult.Fail("Another dose time on this plan already uses that time.");
 
             var wanted = DaysMap.ToWeekdays(vm.Days);
             s.ScheduleType = wanted.Count == 0 ? "Daily" : "Weekly";

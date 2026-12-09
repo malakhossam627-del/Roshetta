@@ -42,6 +42,7 @@ namespace Roshetta.BLL.Services.Implementations
                 OutOfStockCount = await stock.CountAsync(i => i.StockQuantity <= 0),
                 PendingMedicineReviews = await _context.Medicines.CountAsync(m =>
                     m.ContentStatus == null || m.ContentStatus == "" || m.ContentStatus == "Pending"),
+                OpenSafetyFlags = await _context.SafetyFlags.CountAsync(f => f.Status == "Open"),
                 RevenueToday = (await orders
                     .Where(o => o.CreatedAt >= today && !DeadStatuses.Contains(o.Status))
                     .SumAsync(o => (decimal?)o.TotalAmount)) ?? 0m

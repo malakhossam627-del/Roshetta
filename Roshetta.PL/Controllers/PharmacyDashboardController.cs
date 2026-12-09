@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.Services.Interfaces;
 
 namespace Roshetta.PL.Controllers
 {
-    // TODO (after Malak's Identity module is merged): [Authorize(Roles = "Pharmacist,Admin")]
+    // The central pharmacy dashboard. The division document puts it on /Admin; the older
+    // /PharmacyDashboard address is kept so existing links and the sidebar keep working.
+    [Authorize(Roles = "Pharmacist,Admin")]
+    [Route("Admin")]
+    [Route("PharmacyDashboard")]
     public class PharmacyDashboardController : Controller
     {
         private readonly IPharmacyDashboardService _dashboardService;
@@ -15,7 +20,8 @@ namespace Roshetta.PL.Controllers
             _currentUser = currentUser;
         }
 
-        [HttpGet]
+        [HttpGet("")]
+        [HttpGet("Index")]
         public async Task<IActionResult> Index()
         {
             var model = await _dashboardService.GetDashboardAsync(_currentUser.GetCurrentUserId());

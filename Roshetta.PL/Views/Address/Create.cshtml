@@ -1,0 +1,27 @@
+@model Roshetta.BLL.DTOs.AddressFormDto
+@{
+    ViewData["Title"] = "Add Address";
+}
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="pr-page">
+    <h1 class="pr-title">Add Address</h1>
+    <p class="pr-subtitle">Enter your delivery address details</p>
+
+    <section class="pr-card pr-edit-card">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="pr-alert-error"></div>
+
+            <partial name="_AddressForm" model="Model" />
+
+            <div class="pr-actions">
+                <button type="submit" class="pr-edit-btn">Save Address</button>
+                <a asp-action="Index" class="pr-edit-btn pr-btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

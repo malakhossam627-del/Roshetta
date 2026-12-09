@@ -10,12 +10,12 @@ namespace Rosetta.DAL.Entites.Interaction
     {
         public int CheckItemId { get; set; }
         public int InteractionCheckId { get; set; }
-        public int PlanItemId { get; set; }
+        public int? PlanItemId { get; set; }
         public int MedicineId { get; set; }
         public string? EnteredName { get; set; }
 
         public virtual InteractionCheck InteractionCheck { get; set; } = null!;
-        public virtual PlanItem PlanItem { get; set; } = null!;
+        public virtual PlanItem? PlanItem { get; set; }
         public virtual Medicine Medicine { get; set; } = null!;
         public virtual ICollection<CheckItemIngredient> Ingredients { get; set; } = new HashSet<CheckItemIngredient>();
         public virtual ICollection<InteractionCheckResult> CheckResults { get; set; } = new HashSet<InteractionCheckResult>();

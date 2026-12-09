@@ -1,0 +1,56 @@
+@model List<Roshetta.BLL.DTOs.AddressDto>
+@{
+    ViewData["Title"] = "My Addresses";
+}
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="pr-page">
+    <div class="ad-head">
+        <div>
+            <h1 class="pr-title">My Addresses</h1>
+            <p class="pr-subtitle">Manage your delivery addresses</p>
+        </div>
+        <a asp-action="Create" class="pr-edit-btn"><i class="bi bi-plus-lg"></i> Add Address</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <section class="pr-card ad-empty">
+            <i class="bi bi-geo-alt"></i>
+            <h3>No addresses yet</h3>
+            <p>Add your first delivery address to speed up checkout.</p>
+        </section>
+    }
+    else
+    {
+        <div class="ad-grid">
+            @foreach (var a in Model)
+            {
+                <section class="pr-card ad-card">
+                    <div class="ad-card-top">
+                        <span class="pr-icon"><i class="bi bi-geo-alt-fill"></i></span>
+                        @if (a.IsDefault)
+                        {
+                            <span class="pr-badge">Default</span>
+                        }
+                    </div>
+
+                    <h3 class="ad-title">@a.City, @a.Governorate</h3>
+                    <p class="ad-line">@a.Street</p>
+                    @if (!string.IsNullOrWhiteSpace(a.Building))
+                    {
+                        <p class="ad-line">@a.Building</p>
+                    }
+
+                    <div class="ad-actions">
+                        <a asp-action="Edit" asp-route-id="@a.AddressId" class="ad-btn"><i class="bi bi-pencil"></i> Edit</a>
+                        <form asp-action="Delete" asp-route-id="@a.AddressId" method="post"
+                              onsubmit="return confirm('Delete this address?');">
+                            <button type="submit" class="ad-btn ad-btn-danger"><i class="bi bi-trash"></i> Delete</button>
+                        </form>
+                    </div>
+                </section>
+            }
+        </div>
+    }
+</div>

@@ -1,6 +1,14 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
-using Roshetta.BLL.DependencyInjection;
+using Rosetta.DAL.Data.Seed;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Roshetta.BLL.Services;
+using Roshetta.BLL.Services.Implementations;
+using Roshetta.BLL.Services.Interfaces;
+using Roshetta.BLL.Services.DataSeeder;
+using Roshetta.PL.Services;
+using Roshetta.BLL.Services.Safety;
+using Roshetta.BLL.Services.Access;
 
 namespace Roshetta.PL
 {
@@ -32,9 +40,48 @@ namespace Roshetta.PL
                 }
             });
 
-            // Medication Plans & Reminders module (Yahya)
-            builder.Services.AddMedicationModule();
+            // Medicine Catalogue (Mahmoud)
+            builder.Services.AddScoped<ICatalogService, CatalogService>();
+            builder.Services.AddScoped<IMedicineAdminService, MedicineAdminService>();
+            builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
+            builder.Services.AddScoped<IProductImageStorage, ProductImageStorage>();
 
+            // Authentication & User Management (Malak)
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IProfileService, ProfileService>();
+            builder.Services.AddScoped<IAddressService, AddressService>();
+            builder.Services.AddScoped<IConsentService, ConsentService>();
+
+            // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<IOrderService, OrderService>();
+
+            builder.Services
+          .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+         .AddCookie(options =>
+          {
+              options.LoginPath = "/Account/Login";
+              options.LogoutPath = "/Account/Logout";
+              options.AccessDeniedPath = "/Account/AccessDenied";
+              options.ExpireTimeSpan = TimeSpan.FromDays(14);
+              options.SlidingExpiration = true;
+              // Module 1: a deactivated account stops working on its next request, not when the cookie expires.
+              options.Events = new ActiveUserCookieEvents();
+          });
+
+            // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
+            builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
+            builder.Services.AddScoped<IPharmacyDashboardService, PharmacyDashboardService>();
+            builder.Services.AddScoped<IInventoryService, InventoryService>();
+            builder.Services.AddScoped<IPharmacistOrderService, PharmacistOrderService>();
+            builder.Services.AddScoped<IMedicineReviewService, MedicineReviewService>();
+
+            // Module 6: AI Assistant & Medication Safety
+            builder.Services.AddSafetyModule(builder.Configuration);
+
+            // Module 1: Roles, Access & Audit Log
+            builder.Services.AddAccessModule();
 
             var app = builder.Build();
 
@@ -44,6 +91,12 @@ namespace Roshetta.PL
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
+                DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                AccessSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                SafetyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+                CatalogSeeder.Seed(dbContext); // runs only if no medicines were seeded above
+                ProductImageLinker.Link(dbContext, app.Environment.WebRootPath);
             }
             catch (Exception ex)
             {
@@ -59,7 +112,7 @@ namespace Roshetta.PL
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
@@ -72,3 +125,5 @@ namespace Roshetta.PL
         }
     }
 }
+
+

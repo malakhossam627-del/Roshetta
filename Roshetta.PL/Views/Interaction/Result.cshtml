@@ -1,0 +1,89 @@
+@using Roshetta.BLL.DTOs.Safety
+@model InteractionResultDto
+@{
+    ViewData["Title"] = "Interaction result";
+    ViewData["SafetyTab"] = "interaction";
+
+    var top = Model.TopSeverity;
+    var bannerClass = top == null ? "clear" : top.ToLowerInvariant();
+    var bannerIcon = top == null ? "bi-shield-check"
+        : (top.Equals("Contraindicated", StringComparison.OrdinalIgnoreCase) ? "bi-x-octagon-fill" : "bi-exclamation-triangle-fill");
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+                <h1>Interaction result</h1>
+                <p>Checked @Model.CheckedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") · ruleset v@Model.RuleSetVersion</p>
+            </div>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        <div class="result-banner @bannerClass">
+            <i class="bi @bannerIcon"></i>
+            <div>
+                @if (top == null)
+                {
+                    <div class="fw-bold fs-5">No known interactions found</div>
+                }
+                else
+                {
+                    <div class="fw-bold fs-5">@Model.Findings.Count potential interaction(s) · highest severity: @top</div>
+                }
+                <div class="small">@Model.Summary</div>
+            </div>
+        </div>
+
+        <h2 class="h6 text-uppercase text-secondary mb-2">Medicines checked</h2>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            @foreach (var item in Model.Items)
+            {
+                <div class="med-chip">
+                    <span class="name">@item.Name</span>
+                    <span class="sub">
+                        @(item.Ingredients.Count > 0 ? string.Join(", ", item.Ingredients) : "No ingredients on file")
+                        @if (item.FromPlan) { <text> · from my plan</text> }
+                    </span>
+                </div>
+            }
+        </div>
+
+        @if (Model.Findings.Count > 0)
+        {
+            <h2 class="h6 text-uppercase text-secondary mb-2">Findings</h2>
+            @foreach (var f in Model.Findings)
+            {
+                <div class="rosetta-card finding-card sev-@(f.Severity.ToLowerInvariant())-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                        <span class="finding-title">@f.Title</span>
+                        <partial name="_SeverityBadge" model="f.Severity" />
+                    </div>
+                    <div class="text-secondary">@f.Explanation</div>
+                    @if (!string.IsNullOrWhiteSpace(f.SourceReference))
+                    {
+                        <div class="small text-muted mt-2"><i class="bi bi-journal-text me-1"></i>@f.SourceReference</div>
+                    }
+                </div>
+            }
+        }
+
+        <div class="safety-notice mt-4">
+            <i class="bi bi-info-circle-fill"></i>
+            <div>
+                This check is informational. It is not a diagnosis or a prescription. Talk to a licensed pharmacist
+                or your doctor before starting, stopping or combining medicines.
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-rosetta-primary" asp-action="Check"><i class="bi bi-arrow-repeat"></i> Check other medicines</a>
+            <a class="btn btn-rosetta-outline" asp-action="History"><i class="bi bi-clock-history"></i> My checks</a>
+            <a class="btn btn-rosetta-secondary" asp-controller="Assistant" asp-action="Index"><i class="bi bi-chat-dots"></i> Ask the assistant</a>
+        </div>
+
+    </div>
+</div>

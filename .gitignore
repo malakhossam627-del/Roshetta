@@ -485,3 +485,5 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+Roshetta.PL/wwwroot/uploads/*
+Roshetta.PL/wwwroot/images/medicines/uploads/

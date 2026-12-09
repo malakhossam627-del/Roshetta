@@ -1,0 +1,82 @@
+@using Roshetta.BLL.DTOs.Safety
+@model SafetyFlagDetailDto
+@{
+    ViewData["Title"] = "Review safety flag";
+    ViewData["SafetyTab"] = "flags";
+}
+
+<div class="safety-page">
+    <div class="container py-4">
+
+        <div class="safety-hero">
+            <div class="safety-hero-icon"><i class="bi bi-flag-fill"></i></div>
+            <div>
+                <h1>@Model.FlagType</h1>
+                <p>Raised @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") · customer: @Model.UserName</p>
+            </div>
+            <div class="ms-auto"><partial name="_SeverityBadge" model="Model.Severity" /></div>
+        </div>
+
+        <partial name="_SafetyNav" />
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="rosetta-card p-4 mb-4">
+                    <h2 class="h6 text-uppercase text-secondary mb-3">Why it was flagged</h2>
+                    <p class="mb-3">@(Model.Reason ?? "No reason recorded.")</p>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="small text-secondary">Status</span>
+                        <span class="status-pill status-@(Model.Status.ToLowerInvariant())">@Model.Status</span>
+                    </div>
+                    @if (!Model.IsOpen)
+                    {
+                        <div class="small text-secondary">
+                            Reviewed by @(Model.ReviewedBy ?? "a pharmacist")
+                            @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm") : "")
+                        </div>
+                    }
+                    @if (Model.InteractionCheckId.HasValue)
+                    {
+                        <hr />
+                        <div class="small text-secondary mb-1">Linked interaction check</div>
+                        <div class="mb-2">@Model.InteractionSummary</div>
+                        <a class="btn btn-rosetta-outline btn-sm" asp-controller="Interaction" asp-action="Result" asp-route-id="@Model.InteractionCheckId">
+                            <i class="bi bi-shield-check"></i> Open full result
+                        </a>
+                    }
+                </div>
+
+                @if (Model.IsOpen)
+                {
+                    <div class="rosetta-card p-4">
+                        <h2 class="h6 text-uppercase text-secondary mb-3">Your review</h2>
+                        <form asp-action="Resolve" method="post">
+                            <input type="hidden" name="SafetyFlagId" value="@Model.SafetyFlagId" />
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="Outcome" id="outcomeResolved" value="Resolved" checked />
+                                <label class="form-check-label" for="outcomeResolved"><strong>Resolved</strong> · the risk was real and has been handled</label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="Outcome" id="outcomeDismissed" value="Dismissed" />
+                                <label class="form-check-label" for="outcomeDismissed"><strong>Dismissed</strong> · false alarm, no action needed</label>
+                            </div>
+                            <button type="submit" class="btn btn-rosetta-primary"><i class="bi bi-check2-circle"></i> Save review</button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-7">
+                <h2 class="h6 text-uppercase text-secondary mb-2">Conversation</h2>
+                @foreach (var m in Model.Context)
+                {
+                    var rtl = m.Content.Any(ch => ch >= '\u0600' && ch <= '\u06FF');
+                    <div class="context-msg @(m.IsTarget ? "target" : "")" dir="@(rtl ? "rtl" : "ltr")"><span class="who">@m.SenderType · @m.CreatedAt.ToLocalTime().ToString("HH:mm")@(m.IsTarget ? " · flagged message" : "")</span>@m.Content</div>
+                }
+            </div>
+        </div>
+
+        <a class="btn btn-rosetta-outline mt-3" asp-action="Index"><i class="bi bi-arrow-left"></i> Back to flags</a>
+
+    </div>
+</div>

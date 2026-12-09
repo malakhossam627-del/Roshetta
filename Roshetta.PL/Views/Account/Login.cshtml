@@ -1,0 +1,38 @@
+@model Roshetta.BLL.DTOs.LoginDto
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
+}
+
+<h1 class="auth-title">Welcome Back !</h1>
+<p class="auth-subtitle">Sign in to your account</p>
+
+<form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <input asp-for="Email" class="auth-input" placeholder="Email Address" autocomplete="email" />
+        <span asp-validation-for="Email" class="auth-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <input asp-for="Password" class="auth-input" placeholder="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="auth-error"></span>
+    </div>
+
+    <label class="auth-remember">
+        <input asp-for="RememberMe" />
+        Remember me
+    </label>
+
+    <button type="submit" class="auth-btn">Log In</button>
+</form>
+
+<p class="auth-switch">
+    Don’t have an account?
+    <a asp-action="Register">Register</a>
+</p>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

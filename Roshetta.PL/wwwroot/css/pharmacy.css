@@ -1,0 +1,53 @@
+/* ==========================================================================
+   PHARMACY DASHBOARD MODULE (Nourhan Gamal)
+   Uses the shared Roshetta design tokens from site.css - no new colours.
+   ========================================================================== */
+.ph-page-title { font-size: 1.6rem; font-weight: 800; color: var(--dark-navy); margin: 0; }
+.ph-page-sub { color: var(--text-secondary); margin: 0.15rem 0 0; font-size: 0.95rem; }
+
+.ph-tabs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; background: #fff;
+  border: 1px solid var(--border-light); border-radius: var(--radius-pill); box-shadow: 0 2px 8px rgba(15,107,141,.05); }
+
+.ph-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ph-table th { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-light); background: var(--bg-app); white-space: nowrap; }
+.ph-table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border-light); vertical-align: middle; color: var(--text-primary); }
+.ph-table tbody tr:last-child td { border-bottom: 0; }
+.ph-table tbody tr:hover { background: var(--secondary-blue-subtle); }
+.ph-table-wrap { overflow-x: auto; }
+.ph-cell-title { font-weight: 700; color: var(--dark-navy); }
+.ph-cell-sub { font-size: 0.82rem; color: var(--text-secondary); }
+
+.stock-badge-in { background: var(--soft-green); color: #15803d; }
+.stock-badge-low { background: #fef3c7; color: #b45309; }
+.stock-badge-out { background: var(--soft-red); color: var(--critical-red); }
+
+.badge-status-rejected { background-color: var(--soft-red); color: var(--critical-red); }
+.badge-status-pending { background-color: #fef3c7; color: #b45309; }
+.badge-status-approved { background-color: var(--soft-green); color: #15803d; }
+
+.ph-kpi-link { text-decoration: none; display: block; height: 100%; }
+.ph-kpi-link .stat-card-mockup { cursor: pointer; }
+
+.ph-alert-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.85rem 0; border-bottom: 1px solid var(--border-light); }
+.ph-alert-item:last-child { border-bottom: 0; }
+
+.ph-detail-label { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.2rem; }
+.ph-detail-value { color: var(--text-primary); margin-bottom: 1rem; white-space: pre-line; }
+
+.ph-timeline { list-style: none; margin: 0; padding: 0; }
+.ph-timeline li { position: relative; padding: 0 0 1.25rem 1.75rem; border-left: 2px solid var(--border-color); margin-left: 0.5rem; }
+.ph-timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.ph-timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--primary-blue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--primary-blue); }
+
+.ph-check { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm); margin-bottom: 0.6rem; cursor: pointer; background: #fff; }
+.ph-check input { margin-top: 0.2rem; width: 1.1rem; height: 1.1rem; accent-color: var(--primary-blue); }
+.ph-check:has(input:checked) { border-color: var(--success-green); background: var(--soft-green); }
+
+.btn-rosetta-success { background: linear-gradient(135deg, #6EDB9C 0%, #22C55E 100%); border: 1px solid #22C55E; color: #fff; font-weight: 700;
+  border-radius: var(--radius-sm); padding: 0.65rem 1.25rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.btn-rosetta-success:hover:not(:disabled) { background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%); }
+.btn-rosetta-success:disabled { opacity: .5; cursor: not-allowed; }

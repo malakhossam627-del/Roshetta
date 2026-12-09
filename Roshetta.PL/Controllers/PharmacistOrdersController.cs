@@ -82,7 +82,13 @@ namespace Roshetta.PL.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateStatus(int id, string newStatus, string? notes)
         {
-            var (success, message) = await _orderService.UpdateStatusAsync(_currentUser.GetCurrentUserId(), id, newStatus, notes);
+            if (string.IsNullOrWhiteSpace(newStatus))
+            {
+                TempData["ErrorMessage"] = "Please select a valid order status.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var (success, message) = await _orderService.UpdateStatusAsync(_currentUser.GetCurrentUserId(), id, newStatus.Trim(), notes);
             TempData[success ? "SuccessMessage" : "ErrorMessage"] = message;
             return RedirectToAction(nameof(Details), new { id });
         }

@@ -90,9 +90,24 @@
                 {
                     <!-- Central pharmacy screens (dashboard at /Admin, stock, orders, medicine review). -->
                     <li>
-                        <a asp-controller="PharmacyDashboard" asp-action="Index" class="sidebar-link @(currentController == "PharmacyDashboard" || currentController == "Inventory" || currentController == "PharmacistOrders" || currentController == "MedicineReview" ? "active" : "")">
+                        <a asp-controller="PharmacyDashboard" asp-action="Index" class="sidebar-link @(currentController == "PharmacyDashboard" || currentController == "Inventory" ? "active" : "")">
                             <i class="bi bi-shop"></i>
-                            <span>Pharmacy Admin</span>
+                            <span>Pharmacy Dashboard</span>
+                        </a>
+                    </li>
+                }
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Pharmacist"))
+                {
+                    <li>
+                        <a asp-controller="MedicineReview" asp-action="Index" class="sidebar-link @(currentController == "MedicineReview" ? "active" : "")">
+                            <i class="bi bi-clipboard2-check"></i>
+                            <span>Medicine Review</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="PharmacistOrders" asp-action="Index" class="sidebar-link @(currentController == "PharmacistOrders" ? "active" : "")">
+                            <i class="bi bi-receipt"></i>
+                            <span>Pharmacist Orders</span>
                         </a>
                     </li>
                 }
@@ -102,13 +117,13 @@
                     <li>
                         <a asp-controller="UserAdmin" asp-action="Index" class="sidebar-link @(currentController == "UserAdmin" ? "active" : "")">
                             <i class="bi bi-people"></i>
-                            <span>Users &amp; Roles</span>
+                            <span>Users</span>
                         </a>
                     </li>
                     <li>
                         <a asp-controller="AuditLog" asp-action="Index" class="sidebar-link @(currentController == "AuditLog" ? "active" : "")">
                             <i class="bi bi-clock-history"></i>
-                            <span>Audit Log</span>
+                            <span>Audit Logs</span>
                         </a>
                     </li>
                 }
@@ -116,10 +131,13 @@
 
             <!-- Sidebar Footer / Logout -->
             <div class="sidebar-footer">
-                <a asp-controller="Home" asp-action="Index" class="sidebar-logout-btn" title="Logout / View Landing Page">
-                    <i class="bi bi-box-arrow-left"></i>
-                    <span>Logout</span>
-                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-logout-btn" title="Logout" style="background: transparent; border: none; width: 100%; text-align: left; cursor: pointer;">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
             </div>
         </aside>
 

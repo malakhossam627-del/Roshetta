@@ -1,0 +1,158 @@
+@inject Roshetta.BLL.Services.Interfaces.ICurrentUserService CurrentUserService
+@{
+    var userName = CurrentUserService.GetCurrentUserName();
+    var roleLabel = User.IsInRole("Admin") ? "Administrator"
+                  : User.IsInRole("Pharmacist") ? "Licensed Pharmacist"
+                  : "Staff Account";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Roshetta | Admin &amp; Pharmacy</title>
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <!-- Google Fonts: Grand Hotel (Logo) & Figtree (Unified UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Roshetta Theme Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="rosetta-app-wrapper">
+        <!-- Backdrop for mobile drawer -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Role-Based Dark Navy Sidebar (#1E3A8A) -->
+        <partial name="_AdminSidebar" />
+
+        <!-- Right Main Content Area -->
+        <div class="rosetta-main-content">
+            <!-- Top Header Bar matching _Layout.cshtml -->
+            <header class="rosetta-topbar">
+                <!-- Mobile Sidebar Toggle -->
+                <button class="btn btn-link text-dark p-0 d-lg-none shadow-none me-2" type="button" id="sidebarToggle" aria-label="Toggle Navigation">
+                    <i class="bi bi-list fs-2" style="color: var(--dark-navy);"></i>
+                </button>
+
+                <!-- Search Input Bar -->
+                <form asp-controller="MedicineAdmin" asp-action="Index" method="get" class="topbar-search-box">
+                    <i class="bi bi-search search-icon-left"></i>
+                    <input type="text" name="term" class="topbar-search-input" placeholder="Search medicines..." id="topSearchInput" />
+                    <i class="bi bi-search search-icon-right"></i>
+                </form>
+
+                <!-- Topbar Actions -->
+                <div class="topbar-actions">
+                    <span class="rosetta-badge d-none d-md-inline-flex" style="background-color: var(--primary-blue-subtle); color: var(--primary-blue);">
+                        <i class="bi bi-shield-check"></i> @roleLabel
+                    </span>
+
+                    <!-- Notification Bell -->
+                    <a asp-controller="PharmacyDashboard" asp-action="Index" class="topbar-bell-btn" title="Pharmacy Dashboard">
+                        <i class="bi bi-bell"></i>
+                    </a>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="dropdown">
+                        <div class="topbar-user-badge dropdown-toggle shadow-none" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="topbar-avatar-purple">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <span class="topbar-user-name d-none d-sm-inline">@userName</span>
+                            <i class="bi bi-chevron-down ms-1" style="font-size: 0.8rem; color: var(--dark-navy);"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-light" style="border-radius: var(--radius-sm);">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="fw-bold" style="color: var(--dark-navy);">@userName</div>
+                                <div class="text-muted small">@roleLabel</div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" asp-controller="PharmacyDashboard" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-2" style="color: var(--primary-blue);"></i>Pharmacy Dashboard
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Pharmacist"))
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="PharmacistOrders" asp-action="Index">
+                                        <i class="bi bi-receipt me-2" style="color: var(--primary-blue);"></i>Pharmacist Orders
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="UserAdmin" asp-action="Index">
+                                        <i class="bi bi-people me-2" style="color: var(--dark-navy);"></i>Users
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="AuditLog" asp-action="Index">
+                                        <i class="bi bi-clock-history me-2" style="color: var(--primary-blue);"></i>Audit Logs
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider my-1" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item py-2" style="color: var(--critical-red);">
+                                        <i class="bi bi-box-arrow-left me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Flash Messages (Toasts / Alerts) -->
+            <div class="px-4 pt-3">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" style="border-radius: var(--radius-sm); border-color: var(--success-green); background-color: var(--soft-green); color: #166534;" role="alert">
+                        <i class="bi bi-check-circle-fill fs-5 me-2" style="color: var(--success-green);"></i>
+                        <div class="fw-semibold">@TempData["SuccessMessage"]</div>
+                        <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" style="border-radius: var(--radius-sm); border-color: #fca5a5; background-color: var(--soft-red); color: var(--critical-red);" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                        <div class="fw-semibold">@TempData["ErrorMessage"]</div>
+                        <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            </div>
+
+            <!-- Page Body -->
+            <main class="rosetta-page-body" role="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Mobile sidebar toggle
+        $('#sidebarToggle, #sidebarBackdrop').click(function() {
+            $('#rosettaSidebar').toggleClass('show');
+            $('#sidebarBackdrop').toggleClass('show');
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

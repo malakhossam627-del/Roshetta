@@ -1,0 +1,122 @@
+@inject Roshetta.BLL.Services.IMedicineAdminService MedicineAdminService
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var medicines = await MedicineAdminService.GetAllAsync(null);
+    var firstMedicineId = medicines.FirstOrDefault()?.MedicineId ?? 1;
+
+    var isAdmin = User.IsInRole("Admin");
+    var isPharmacist = User.IsInRole("Pharmacist");
+}
+
+<!-- Left Dark Navy Sidebar (#1E3A8A) -->
+<aside class="rosetta-sidebar" id="rosettaSidebar">
+    <!-- Sidebar Header / Logo ('Grand Hotel') -->
+    <div class="sidebar-header">
+        <a asp-controller="PharmacyDashboard" asp-action="Index" class="d-flex flex-column align-items-center text-decoration-none">
+            <img src="~/images/roshetta-logo.png" alt="Roshetta" class="sidebar-logo-img" />
+            <span class="sidebar-brand-text">Roshetta</span>
+        </a>
+    </div>
+
+    <!-- Role-Based Navigation Links -->
+    <ul class="sidebar-nav">
+        @if (isAdmin)
+        {
+            <li>
+                <a asp-controller="PharmacyDashboard" asp-action="Index" class="sidebar-link @(currentController == "PharmacyDashboard" || currentController == "Inventory" ? "active" : "")">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Pharmacy Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="MedicineAdmin" asp-action="Index" class="sidebar-link @(currentController == "MedicineAdmin" ? "active" : "")">
+                    <i class="bi bi-capsule"></i>
+                    <span>Medicine Admin</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="ProductAdmin" asp-action="Index" asp-route-medicineId="@firstMedicineId" class="sidebar-link @(currentController == "ProductAdmin" ? "active" : "")">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Product Admin</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="UserAdmin" asp-action="Index" class="sidebar-link @(currentController == "UserAdmin" ? "active" : "")">
+                    <i class="bi bi-people"></i>
+                    <span>Users</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="AuditLog" asp-action="Index" class="sidebar-link @(currentController == "AuditLog" ? "active" : "")">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Audit Logs</span>
+                </a>
+            </li>
+        }
+        else if (isPharmacist)
+        {
+            <li>
+                <a asp-controller="PharmacyDashboard" asp-action="Index" class="sidebar-link @(currentController == "PharmacyDashboard" || currentController == "Inventory" ? "active" : "")">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Pharmacy Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="MedicineReview" asp-action="Index" class="sidebar-link @(currentController == "MedicineReview" ? "active" : "")">
+                    <i class="bi bi-clipboard2-check"></i>
+                    <span>Medicine Review</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="MedicineAdmin" asp-action="Index" class="sidebar-link @(currentController == "MedicineAdmin" ? "active" : "")">
+                    <i class="bi bi-capsule"></i>
+                    <span>Medicine Admin</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="ProductAdmin" asp-action="Index" asp-route-medicineId="@firstMedicineId" class="sidebar-link @(currentController == "ProductAdmin" ? "active" : "")">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Product Admin</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="PharmacistOrders" asp-action="Index" class="sidebar-link @(currentController == "PharmacistOrders" ? "active" : "")">
+                    <i class="bi bi-receipt"></i>
+                    <span>Pharmacist Orders</span>
+                </a>
+            </li>
+        }
+        else
+        {
+            <li>
+                <a asp-controller="Home" asp-action="Index" class="sidebar-link @(currentController == "Home" ? "active" : "")">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="MedicineAdmin" asp-action="Index" class="sidebar-link @(currentController == "MedicineAdmin" ? "active" : "")">
+                    <i class="bi bi-capsule"></i>
+                    <span>Medicine Admin</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="ProductAdmin" asp-action="Index" asp-route-medicineId="@firstMedicineId" class="sidebar-link @(currentController == "ProductAdmin" ? "active" : "")">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Product Admin</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <!-- Sidebar Footer / Logout -->
+    <div class="sidebar-footer">
+        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="sidebar-logout-btn" title="Logout" style="background: transparent; border: none; width: 100%; text-align: left; cursor: pointer;">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>

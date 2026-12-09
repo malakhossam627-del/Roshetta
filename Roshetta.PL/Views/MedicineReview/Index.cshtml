@@ -1,5 +1,6 @@
 @model List<MedicineReviewItemDto>
 @{
+    Layout = "_AdminLayout";
     ViewData["Title"] = "Medicine content review";
     var status = ViewBag.Status as string ?? "Pending";
 }

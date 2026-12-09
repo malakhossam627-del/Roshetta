@@ -1,5 +1,6 @@
 @model List<PharmacistOrderSummaryDto>
 @{
+    Layout = "_AdminLayout";
     ViewData["Title"] = "Pharmacist Orders";
     var filter = ViewBag.Filter as string ?? "All";
     var search = ViewBag.Search as string;

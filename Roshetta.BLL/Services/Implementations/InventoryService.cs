@@ -72,6 +72,30 @@ namespace Roshetta.BLL.Services.Implementations
             return result;
         }
 
+        // The restock queue: everything at or below the threshold, out-of-stock first.
+        public async Task<InventoryListDto> GetLowStockAsync(int userId)
+        {
+            var result = new InventoryListDto { Filter = "Low" };
+            var pharmacyId = await _scope.GetPharmacyIdAsync(userId);
+            if (pharmacyId == null) return result;
+
+            var all = await _context.Inventories.AsNoTracking()
+                .Include(i => i.Product).ThenInclude(p => p.Medicine)
+                .Where(i => i.PharmacyId == pharmacyId && i.Product.IsActive)
+                .ToListAsync();
+
+            result.TotalCount = all.Count;
+            result.LowCount = all.Count(i => i.StockQuantity > 0 && i.StockQuantity <= PharmacyDashboardService.LowStockThreshold);
+            result.OutCount = all.Count(i => i.StockQuantity <= 0);
+            result.Items = all
+                .Where(i => i.StockQuantity <= PharmacyDashboardService.LowStockThreshold)
+                .Select(ToDto)
+                .OrderBy(i => i.StockQuantity)
+                .ThenBy(i => i.ProductName)
+                .ToList();
+            return result;
+        }
+
         public async Task<InventoryItemDto?> GetItemAsync(int userId, int inventoryId)
         {
             var pharmacyId = await _scope.GetPharmacyIdAsync(userId);

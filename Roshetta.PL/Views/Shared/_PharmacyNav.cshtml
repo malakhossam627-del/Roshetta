@@ -4,6 +4,7 @@
 <div class="ph-tabs mb-4" role="navigation" aria-label="Pharmacy sections">
     <a asp-controller="PharmacyDashboard" asp-action="Index" class="order-filter-tab @(current == "PharmacyDashboard" ? "active" : "")"><i class="bi bi-grid me-1"></i> Dashboard</a>
     <a asp-controller="PharmacistOrders" asp-action="Index" class="order-filter-tab @(current == "PharmacistOrders" ? "active" : "")"><i class="bi bi-receipt me-1"></i> Orders</a>
-    <a asp-controller="Inventory" asp-action="Index" class="order-filter-tab @(current == "Inventory" ? "active" : "")"><i class="bi bi-boxes me-1"></i> Inventory</a>
+    <a asp-controller="Inventory" asp-action="Index" class="order-filter-tab @(current == "Inventory" && ViewContext.RouteData.Values["action"]?.ToString() != "LowStock" ? "active" : "")"><i class="bi bi-boxes me-1"></i> Inventory</a>
+    <a asp-controller="Inventory" asp-action="LowStock" class="order-filter-tab @(current == "Inventory" && ViewContext.RouteData.Values["action"]?.ToString() == "LowStock" ? "active" : "")"><i class="bi bi-exclamation-triangle me-1"></i> Low stock</a>
     <a asp-controller="MedicineReview" asp-action="Index" class="order-filter-tab @(current == "MedicineReview" ? "active" : "")"><i class="bi bi-clipboard2-check me-1"></i> Medicine review</a>
 </div>

@@ -19,7 +19,7 @@
     <partial name="_PharmacyNav" />
 
     <div class="row g-4 mb-4">
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <a asp-controller="PharmacistOrders" asp-action="Index" class="ph-kpi-link">
                 <div class="stat-card-mockup">
                     <div class="stat-circle-icon" style="background: var(--primary-blue-subtle); color: var(--primary-blue);"><i class="bi bi-receipt"></i></div>
@@ -28,7 +28,7 @@
                 </div>
             </a>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <a asp-controller="PharmacistOrders" asp-action="Index" asp-route-filter="Review" class="ph-kpi-link">
                 <div class="stat-card-mockup">
                     <div class="stat-circle-icon" style="background: #fef3c7; color: #d97706;"><i class="bi bi-clipboard2-pulse"></i></div>
@@ -37,8 +37,8 @@
                 </div>
             </a>
         </div>
-        <div class="col-6 col-xl-3">
-            <a asp-controller="Inventory" asp-action="Index" asp-route-filter="Low" class="ph-kpi-link">
+        <div class="col-6 col-md-4 col-xl">
+            <a asp-controller="Inventory" asp-action="LowStock" class="ph-kpi-link">
                 <div class="stat-card-mockup">
                     <div class="stat-circle-icon" style="background: var(--soft-red); color: var(--critical-red);"><i class="bi bi-exclamation-triangle"></i></div>
                     <div class="stat-val-mockup">@(Model.LowStockCount + Model.OutOfStockCount)</div>
@@ -46,12 +46,21 @@
                 </div>
             </a>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <a asp-controller="MedicineReview" asp-action="Index" class="ph-kpi-link">
                 <div class="stat-card-mockup">
                     <div class="stat-circle-icon" style="background: var(--soft-green); color: #15803d;"><i class="bi bi-clipboard2-check"></i></div>
                     <div class="stat-val-mockup">@Model.PendingMedicineReviews</div>
                     <p class="stat-label-mockup">Medicine texts to review</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+            <a asp-controller="SafetyFlags" asp-action="Index" class="ph-kpi-link">
+                <div class="stat-card-mockup">
+                    <div class="stat-circle-icon" style="background: #fef3c7; color: #b45309;"><i class="bi bi-flag"></i></div>
+                    <div class="stat-val-mockup">@Model.OpenSafetyFlags</div>
+                    <p class="stat-label-mockup">Open safety flags</p>
                 </div>
             </a>
         </div>
@@ -107,7 +116,7 @@
             <div class="rosetta-card">
                 <div class="rosetta-card-header d-flex justify-content-between align-items-center">
                     <h2 class="h5 mb-0">Stock alerts</h2>
-                    <a asp-controller="Inventory" asp-action="Index" asp-route-filter="Low" class="medications-view-all">Manage</a>
+                    <a asp-controller="Inventory" asp-action="LowStock" class="medications-view-all">Manage</a>
                 </div>
                 <div class="rosetta-card-body py-2">
                     @if (!Model.LowStockItems.Any())

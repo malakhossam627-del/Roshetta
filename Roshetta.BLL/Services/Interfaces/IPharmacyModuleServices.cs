@@ -16,6 +16,7 @@ namespace Roshetta.BLL.Services.Interfaces
     public interface IInventoryService
     {
         Task<InventoryListDto> GetInventoryAsync(int userId, string? search, string? filter);
+        Task<InventoryListDto> GetLowStockAsync(int userId);
         Task<InventoryItemDto?> GetItemAsync(int userId, int inventoryId);
         Task<(bool Success, string Message)> UpdateStockAsync(int userId, UpdateStockDto dto);
         Task<(bool Success, string Message)> UpdatePriceAsync(int userId, UpdatePriceDto dto);

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
+using Roshetta.BLL.DependencyInjection;
 
 namespace Roshetta.PL
 {
@@ -31,7 +32,9 @@ namespace Roshetta.PL
                 }
             });
 
-            // Application Business Services (Task 3: Fady Maged - Cart, Checkout, Orders)
+            // Medication Plans & Reminders module (Yahya)
+            builder.Services.AddMedicationModule();
+
 
             var app = builder.Build();
 

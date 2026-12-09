@@ -103,7 +103,7 @@
                                 </div>
 
                                 <div class="text-muted small">
-                                    <i class="bi bi-calendar3 me-1"></i> @order.OrderDate.ToString("dd MMM yyyy, hh:mm tt")
+                                    <i class="bi bi-calendar3 me-1"></i> @order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
                                 </div>
                                 <div class="text-secondary small mt-1">
                                     <i class="bi bi-hospital me-1 text-primary"></i> @order.PharmacyName

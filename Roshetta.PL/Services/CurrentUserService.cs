@@ -25,8 +25,9 @@ namespace Roshetta.PL.Services
                 }
             }
 
-            // Default demo customer user ID (matches seeded demo customer)
-            return 1;
+            // Nobody is signed in. Every page except the landing/login/register pages requires a
+            // signed-in user, so no data is ever loaded for this id (0 matches no account).
+            return 0;
         }
 
         public string GetCurrentUserName()
@@ -37,7 +38,7 @@ namespace Roshetta.PL.Services
                 return user.Identity.Name;
             }
 
-            return "Nourhan Gamal";
+            return "Guest";
         }
     }
 }

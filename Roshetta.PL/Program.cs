@@ -3,6 +3,7 @@ using Rosetta.DAL.Data.Contexts;
 using Rosetta.DAL.Data.Seed;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Roshetta.BLL.Services;
+using Microsoft.AspNetCore.Authorization;
 using Roshetta.BLL.Services.Implementations;
 using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.DataSeeder;
@@ -71,6 +72,16 @@ namespace Roshetta.PL
               options.Events = new ActiveUserCookieEvents();
           });
 
+            // Every page requires a signed-in user unless it is marked [AllowAnonymous]
+            // (landing page, login, register, error). Anonymous visitors go to /Account/Login.
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+            });
+
+
             // Application Business Services (Task 4: Nourhan Gamal - Pharmacy Dashboard & Inventory)
             builder.Services.AddScoped<IPharmacyScopeService, PharmacyScopeService>();
             builder.Services.AddScoped<IPharmacyDashboardService, PharmacyDashboardService>();
@@ -101,6 +112,7 @@ namespace Roshetta.PL
                 PharmacyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 CatalogSeeder.Seed(dbContext); // runs only if no medicines were seeded above
                 ProductImageLinker.Link(dbContext, app.Environment.WebRootPath);
+                MedicationDemoSeeder.SeedAsync(dbContext).GetAwaiter().GetResult(); // demo plans + dose history
             }
             catch (Exception ex)
             {
@@ -119,7 +131,7 @@ namespace Roshetta.PL
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.MapStaticAssets();
+            app.MapStaticAssets().AllowAnonymous(); // CSS/JS/images must load on the login page too
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

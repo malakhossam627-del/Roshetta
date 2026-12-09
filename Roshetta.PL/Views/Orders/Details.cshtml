@@ -48,7 +48,7 @@
                 }
             </div>
             <div class="text-secondary small">
-                Order <strong class="text-dark">#@Model.OrderNumber</strong> &bull; Placed on @Model.OrderDate.ToString("dd MMMM yyyy, hh:mm tt")
+                Order <strong class="text-dark">#@Model.OrderNumber</strong> &bull; Placed on @Model.OrderDate.ToLocalTime().ToString("dd MMMM yyyy, hh:mm tt")
             </div>
         </div>
 

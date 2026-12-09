@@ -15,6 +15,10 @@ namespace Rosetta.DAL.Entites.Order
         public string? RxReviewStatus { get; set; }
         public int? ReviewedByUserId { get; set; }
         public decimal TotalAmount { get; set; }
+        // What the customer typed at checkout. The account can change later; the order keeps
+        // the name and phone the delivery was actually placed with.
+        public string? DeliveryName { get; set; }
+        public string? DeliveryPhone { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public virtual AppUser CustomerUser { get; set; } = null!;

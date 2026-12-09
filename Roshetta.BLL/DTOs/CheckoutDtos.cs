@@ -37,6 +37,14 @@ namespace Roshetta.BLL.DTOs
 
         public string? PromoCode { get; set; }
 
+        // ---- Card details (only used when PaymentMethod is "Online Card").
+        // They are checked and then thrown away: they are never saved or logged.
+        [Display(Name = "Name on card")]
+        public string? CardHolderName { get; set; }
+        public string? CardNumber { get; set; }
+        public string? CardExpiry { get; set; }
+        public string? CardCvv { get; set; }
+
         public CartDto? Cart { get; set; }
     }
 

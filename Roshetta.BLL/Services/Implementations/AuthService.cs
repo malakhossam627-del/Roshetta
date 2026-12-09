@@ -69,6 +69,23 @@ namespace Roshetta.BLL.Services.Implementations
             return AuthResult.Ok(await ToDtoAsync(user));
         }
 
+        public async Task<AuthResult> ChangePasswordAsync(int userId, ChangePasswordDto dto)
+        {
+            var user = await _db.Set<AppUser>().FirstOrDefaultAsync(u => u.UserId == userId);
+            if (user == null) return AuthResult.Fail("Account not found.");
+
+            if (string.IsNullOrEmpty(user.PasswordHash))
+                return AuthResult.Fail("This account has no password set yet.");
+
+            var check = _hasher.VerifyHashedPassword(user, user.PasswordHash, dto.CurrentPassword);
+            if (check == PasswordVerificationResult.Failed)
+                return AuthResult.Fail("Your current password is not correct.");
+
+            user.PasswordHash = _hasher.HashPassword(user, dto.NewPassword);
+            await _db.SaveChangesAsync();
+            return AuthResult.Ok(await ToDtoAsync(user));
+        }
+
         private async Task<AuthUserDto> ToDtoAsync(AppUser user)
         {
             var roles = await _db.Set<UserRole>()

@@ -6,5 +6,6 @@ namespace Roshetta.BLL.Services.Interfaces
     {
         Task<AuthResult> RegisterAsync(RegisterDto dto);
         Task<AuthResult> LoginAsync(LoginDto dto);
+        Task<AuthResult> ChangePasswordAsync(int userId, ChangePasswordDto dto);
     }
 }

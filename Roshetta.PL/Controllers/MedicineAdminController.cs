@@ -1,12 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Roshetta.BLL.Services;
 using Roshetta.BLL.ViewModels;
 using Roshetta.PL.Services;
-// using Microsoft.AspNetCore.Authorization;   // enable when Admin access is confirmed
 
 namespace Roshetta.PL.Controllers
 {
-    // [Authorize(Roles = "Admin")]   // TODO: enable after confirming a seeded Admin user
+    // Medicine management belongs to the staff screens: the Admin and Pharmacist sidebars both link here.
+    [Authorize(Roles = "Admin,Pharmacist")]
     public class MedicineAdminController : Controller
     {
         private readonly IMedicineAdminService _service;

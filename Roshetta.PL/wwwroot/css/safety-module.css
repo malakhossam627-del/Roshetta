@@ -42,7 +42,9 @@
 .safety-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
 .safety-tabs .tabs-divider { width: 1px; background: var(--border-color); margin: 0 .35rem; }
 .safety-tabs .order-filter-tab { background: rgba(255,255,255,.7); border: 1px solid var(--border-light); }
-.safety-tabs .order-filter-tab.active { border-color: var(--primary-blue); }
+.safety-tabs .order-filter-tab.active { border-color: var(--primary-blue);
+  /* the tab keeps its blue fill here too, otherwise the white label sits on a white pill */
+  background: var(--primary-blue); color: #fff; }
 
 .safety-notice {
   display: flex; gap: .75rem; align-items: flex-start;

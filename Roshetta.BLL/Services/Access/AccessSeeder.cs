@@ -19,6 +19,7 @@ namespace Roshetta.BLL.Services.Access
 
         public const string AdminEmail = "admin@roshetta.local";
         public const string PharmacistEmail = "pharmacist@roshetta.local";
+        public const string CustomerEmail = "customer@roshetta.local";
 
         public static async Task SeedAsync(RoshettaDbContext db, CancellationToken ct = default)
         {
@@ -36,12 +37,22 @@ namespace Roshetta.BLL.Services.Access
             await EnsureRoleAsync(db, pharmacist, AccessRoles.Pharmacist, ct);
             await EnsurePharmacyStaffAsync(db, pharmacist.UserId, ct);
 
+            // One-time repair for databases created before the shared demo customer rename. Keep linked data intact.
+            var legacyDemoCustomer = await db.AppUsers.FirstOrDefaultAsync(u => u.Email == "david.samir@roshetta.eg", ct);
+            var currentDemoCustomerExists = await db.AppUsers.AnyAsync(u => u.Email == CustomerEmail, ct);
+            if (legacyDemoCustomer != null && !currentDemoCustomerExists)
+            {
+                legacyDemoCustomer.FullName = "Demo Customer";
+                legacyDemoCustomer.Email = CustomerEmail;
+                await db.SaveChangesAsync(ct);
+            }
+
             // The demo customer seeded by DemoDataSeeder owns the demo cart, orders, plans and safety data.
             // It was created without a password, so give it one (and the Customer role) to make the demo signable.
             var demoCustomer = await db.AppUsers
-                .Where(u => u.Email != AdminEmail && u.Email != PharmacistEmail)
-                .OrderBy(u => u.UserId)
-                .FirstOrDefaultAsync(ct);
+                .OrderBy(u => u.Email == CustomerEmail ? 0 : 1)
+                .ThenBy(u => u.UserId)
+                .FirstOrDefaultAsync(u => u.Email != AdminEmail && u.Email != PharmacistEmail, ct);
 
             if (demoCustomer != null)
             {

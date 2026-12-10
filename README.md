@@ -206,9 +206,12 @@ No database setup is required. By default the app uses the EF Core in-memory pro
 
 ### First account
 
-The seeded demo customer has no password, so create your own account:
+The seeded shared demo customer can sign in with:
 
-1. Open `/Account/Register` and register with any email and a password of at least 8 characters.
+- Email: `customer@roshetta.local`
+- Password: `Roshetta#2026`
+
+You can also register your own account at `/Account/Register` with any email and a password of at least 8 characters.
 2. The new account gets the `Customer` role and is signed in automatically.
 3. Use that account for the cart, plans, notifications and the assistant.
 
@@ -242,7 +245,7 @@ Seeded on startup, and only when the matching table is empty:
 - catalogue demo data from `CatalogSeeder` if the medicine table is still empty;
 - pharmacy module data (staff, extra inventory) from `PharmacyModuleSeeder`;
 - published knowledge-base documents and the interaction ruleset from `SafetyModuleSeeder`;
-- the three roles, one Admin (`admin@roshetta.local`), one Pharmacist (`pharmacist@roshetta.local`) and a signable demo customer, all with the password `Roshetta#2026`, from `AccessSeeder`.
+- the three roles, one Admin (`admin@roshetta.local`), one Pharmacist (`pharmacist@roshetta.local`) and a signable shared customer (`Demo Customer`, `customer@roshetta.local`), all with the password `Roshetta#2026`, from `AccessSeeder`.
 
 All medical content in the seeders is demonstration data. It has not been clinically validated.
 

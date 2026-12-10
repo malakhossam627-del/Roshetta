@@ -32,13 +32,13 @@ namespace Roshetta.BLL.Services.DataSeeder
 
             var defaultPharmacy = await context.Pharmacies.FirstAsync();
 
-            // Seed Default User (David Samir / Fady Maged)
+            // Seed the shared demo customer
             if (!await context.AppUsers.AnyAsync())
             {
                 var user = new AppUser
                 {
-                    FullName = "David Samir",
-                    Email = "david.samir@roshetta.eg",
+                    FullName = "Demo Customer",
+                    Email = "customer@roshetta.local",
                     Phone = "01012345678",
                     PreferredLanguage = "en",
                     TimeZone = "Egypt Standard Time",

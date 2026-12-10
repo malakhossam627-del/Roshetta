@@ -17,7 +17,7 @@
 
         <nav class="lp-nav" aria-label="Main">
             <a class="lp-nav-link lp-nav-home" asp-controller="Home" asp-action="Index">Home</a>
-            <a class="lp-nav-link lp-nav-pharmacy" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Home/Pharmacy">Pharmacy</a>
+            <a class="lp-nav-link lp-nav-pharmacy" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/pharmacy">Pharmacy</a>
             <a class="lp-nav-link lp-nav-meds" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/MedicationPlans">My Medications</a>
             <a class="lp-nav-link lp-nav-ai" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Assistant">AI Assistant</a>
             <a class="lp-nav-link lp-nav-about" href="#features">About</a>
@@ -32,7 +32,7 @@
         <p class="lp-sub">Your trusted partner for safe, easy and smart medication management .</p>
 
         <!-- Every action needs an account, so the calls to action lead to sign-in and come back here after it. -->
-        <a class="lp-btn lp-btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Home/Pharmacy">
+        <a class="lp-btn lp-btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/pharmacy">
             <i class="bi bi-cart3"></i> Browse Medicines
         </a>
         <a class="lp-btn lp-btn-secondary" asp-controller="Account" asp-action="Register">

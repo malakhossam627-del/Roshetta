@@ -6,6 +6,7 @@ using Roshetta.BLL.Services.Interfaces;
 
 namespace Roshetta.PL.Controllers
 {
+    [Route("pharmacy")]
     public class CatalogController : Controller
     {
         private readonly ICatalogService _catalogService;
@@ -25,12 +26,15 @@ namespace Roshetta.PL.Controllers
             _context = context;
         }
 
+        [HttpGet("", Order = -1)]
+        [HttpGet("Index", Order = 1)]
         public async Task<IActionResult> Index()
         {
             var items = await _catalogService.GetAllAsync();
             return View(items);
         }
 
+        [HttpGet("Details/{id:int}")]
         public async Task<IActionResult> Details(int id)
         {
             var item = await _catalogService.GetDetailsAsync(id);
@@ -38,6 +42,7 @@ namespace Roshetta.PL.Controllers
             return View(item);
         }
 
+        [HttpGet("Search")]
         public async Task<IActionResult> Search(string term)
         {
             var items = await _catalogService.SearchAsync(term);
@@ -45,9 +50,28 @@ namespace Roshetta.PL.Controllers
             return View(items);
         }
 
+        // Redirect legacy /catalogue and /catalog routes to /pharmacy
+        [HttpGet("/catalogue")]
+        [HttpGet("/catalogue/Index")]
+        [HttpGet("/catalog")]
+        [HttpGet("/catalog/Index")]
+        public IActionResult RedirectToPharmacy() => Redirect("/pharmacy");
+
+        [HttpGet("/catalogue/Details/{id:int}")]
+        [HttpGet("/catalog/Details/{id:int}")]
+        public IActionResult RedirectDetailsToPharmacy(int id) => Redirect($"/pharmacy/Details/{id}");
+
+        [HttpGet("/catalogue/Search")]
+        [HttpGet("/catalog/Search")]
+        public IActionResult RedirectSearchToPharmacy(string? term)
+            => string.IsNullOrEmpty(term)
+                ? Redirect("/pharmacy/Search")
+                : Redirect($"/pharmacy/Search?term={Uri.EscapeDataString(term)}");
+
         // The catalogue lists products, while the cart works with the stock row of a pharmacy, so
         // this picks the cheapest stock row that actually has the product and adds that to the cart.
-        [HttpPost]
+        [HttpPost("AddToCart")]
+        [HttpPost("/Catalog/AddToCart")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddToCart(int productId, int quantity = 1, string? returnUrl = null)
         {

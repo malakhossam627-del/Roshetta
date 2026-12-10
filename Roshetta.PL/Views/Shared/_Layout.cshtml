@@ -50,15 +50,9 @@
                     </a>
                 </li>
                 <li>
-                    <a asp-controller="Home" asp-action="Pharmacy" class="sidebar-link @(currentController == "Home" && currentAction == "Pharmacy" ? "active" : "")">
+                    <a asp-controller="Catalog" asp-action="Index" class="sidebar-link @(currentController == "Catalog" ? "active" : "")">
                         <i class="bi bi-bag"></i>
                         <span>Pharmacy</span>
-                    </a>
-                </li>
-                <li>
-                    <a asp-controller="Catalog" asp-action="Index" class="sidebar-link @(currentController == "Catalog" ? "active" : "")">
-                        <i class="bi bi-grid-3x3-gap"></i>
-                        <span>Catalogue</span>
                     </a>
                 </li>
                 <li>

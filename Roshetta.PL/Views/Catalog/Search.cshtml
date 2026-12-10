@@ -1,4 +1,4 @@
-﻿@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
+@model List<Roshetta.BLL.ViewModels.CatalogItemViewModel>
 
 @{
     ViewData["Title"] = "Search";
@@ -11,7 +11,7 @@
     <p class="text-muted">@Model.Count result(s) for "@ViewBag.Term"</p>
     <partial name="_CatalogCards" model="Model" />
 
-    <a asp-action="Index" class="btn-rosetta-success mt-4">Back to catalogue</a>
+    <a asp-action="Index" class="btn-rosetta-success mt-4">Back to pharmacy</a>
 </div>
 
 @section Scripts {

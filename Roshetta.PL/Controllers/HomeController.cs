@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
-using Roshetta.BLL.Services;
 using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.Medication;
 using Roshetta.PL.Models;
@@ -95,52 +94,8 @@ namespace Roshetta.PL.Controllers
             return View(medicines);
         }
 
-        // Words used to sort medicines into the category pills. The database has no category column,
-        // so this works on names and intended use and needs no schema change.
-        private static readonly Dictionary<string, string[]> CategoryKeywords = new()
-        {
-            ["Pain Relief"]  = new[] { "panadol", "paracetamol", "brufen", "ibuprofen", "cataflam", "diclofenac", "pain", "fever" },
-            ["Antibiotics"]  = new[] { "augmentin", "amoxicillin", "antibiotic", "infection", "bacteria" },
-            ["Heart Health"] = new[] { "concor", "bisoprolol", "heart", "blood pressure", "cardio" },
-            ["Digestive"]    = new[] { "antinal", "nifuroxazide", "diarrhea", "diarrhoea", "stomach", "digest", "acid", "ulcer" },
-            ["Supplements"]  = new[] { "limitless", "omega", "retard", "vitamin", "supplement", "devarol" }
-        };
-
-        // Pharmacy Catalog View (Wireframe - 4)
-        public async Task<IActionResult> Pharmacy(string? category = "All", string? search = null)
-        {
-            var all = await _context.Inventories
-                .AsNoTracking()
-                .Include(i => i.Product)
-                    .ThenInclude(p => p.Medicine)
-                .Where(i => i.Product.IsActive)
-                .ToListAsync();
-
-            static string Text(Rosetta.DAL.Entites.Pharmacy.Inventory i) => MedicineSearch.Haystack(
-                i.Product.BrandNameEn, i.Product.BrandNameAr,
-                i.Product.Medicine.NameEn, i.Product.Medicine.NameAr, i.Product.Medicine.IntendedUse,
-                i.Product.Strength, i.Product.DosageForm, i.Product.PackSize);
-
-            // Folded once per medicine, so the category pills and the search box compare the same text.
-            var folded = all.ToDictionary(i => i.InventoryId, i => MedicineSearch.Normalize(Text(i)));
-
-            IEnumerable<Rosetta.DAL.Entites.Pharmacy.Inventory> items = all;
-
-            if (!string.IsNullOrEmpty(category) && CategoryKeywords.TryGetValue(category, out var words))
-            {
-                var normalizedWords = words.Select(MedicineSearch.Normalize).ToArray();
-                items = items.Where(i => normalizedWords.Any(w => folded[i.InventoryId].Contains(w, StringComparison.Ordinal)));
-            }
-
-            // Every word of the search has to appear in the medicine, in English or in Arabic.
-            var tokens = MedicineSearch.Tokenize(search);
-            if (tokens.Length > 0)
-                items = items.Where(i => MedicineSearch.Matches(Text(i), tokens));
-
-            ViewBag.ActiveCategory = category ?? "All";
-            ViewBag.Search = search?.Trim();
-            return View(items.ToList());
-        }
+        // Legacy /Home/Pharmacy URL forwards cleanly to the unified /pharmacy view
+        public IActionResult Pharmacy() => Redirect("/pharmacy");
 
         // My Medication Plan. The real screen (with the account's own doses) lives in the medication
         // module, so this address forwards there instead of showing a mockup.

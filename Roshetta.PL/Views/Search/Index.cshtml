@@ -1,0 +1,141 @@
+@model Roshetta.PL.Models.SearchResultsViewModel
+
+@{
+    ViewData["Title"] = string.IsNullOrEmpty(Model.Term) ? "Search" : $"Search: {Model.Term}";
+}
+
+<div class="container my-4">
+    <h2 class="rs-title mb-1">Search</h2>
+    @if (string.IsNullOrEmpty(Model.Term))
+    {
+        <p class="text-muted mb-4">
+            Type a medicine, one of your medication plans, or an order number in the search box at the top.
+        </p>
+    }
+    else
+    {
+        <p class="text-muted mb-4">Results for "@Model.Term" across the whole site.</p>
+    }
+
+    @if (Model.Medicines.Count > 0)
+    {
+        <section class="mb-4">
+            <h3 class="h5 fw-bold mb-3" style="color: var(--dark-navy);">
+                Medicines
+                <span class="rosetta-badge badge-status-placed">@Model.MedicineTotalCount</span>
+            </h3>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                @foreach (var item in Model.Medicines)
+                {
+                    <div class="col">
+                        <div class="rosetta-card h-100 p-3 d-flex flex-column">
+                            <h5 class="mb-1">@item.NameEn</h5>
+                            <h6 class="text-muted mb-2">@item.NameAr</h6>
+                            @if (!string.IsNullOrEmpty(item.BrandNameEn))
+                            {
+                                <p class="mb-1"><strong>Brand:</strong> @item.BrandNameEn</p>
+                            }
+                            <p class="mb-1">@item.Strength @item.DosageForm</p>
+                            <p class="fw-bold mb-2">
+                                @(item.MinPrice.HasValue ? $"From {item.MinPrice:0.00} EGP" : "Price not available")
+                            </p>
+                            <div class="mb-3">
+                                <span class="rosetta-badge @(item.InStock ? "badge-status-delivered" : "badge-status-cancelled")">@(item.InStock ? "In Stock" : "Out of Stock")</span>
+                            </div>
+                            <div class="mt-auto">
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId" class="btn-rosetta-success">Details</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (Model.MedicineTotalCount > Model.Medicines.Count)
+            {
+                <a asp-controller="Catalog" asp-action="Search" asp-route-term="@Model.Term" class="btn-rosetta-success mt-3">
+                    See all @Model.MedicineTotalCount medicines in the catalogue
+                </a>
+            }
+        </section>
+    }
+
+    @if (Model.Plans.Count > 0)
+    {
+        <section class="mb-4">
+            <h3 class="h5 fw-bold mb-3" style="color: var(--dark-navy);">
+                My medications
+                <span class="rosetta-badge badge-status-placed">@Model.Plans.Count</span>
+            </h3>
+
+            <div class="rosetta-card p-3">
+                @for (var i = 0; i < Model.Plans.Count; i++)
+                {
+                    var plan = Model.Plans[i];
+                    var rowClass = i == Model.Plans.Count - 1 ? "py-2" : "py-2 border-bottom";
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 @rowClass">
+                        <div>
+                            <div class="fw-bold" style="color: var(--dark-navy);">@plan.PlanName</div>
+                            <div class="text-muted small">
+                                @plan.Status · from @plan.StartDate.ToString("dd MMM yyyy")@(plan.EndDate.HasValue ? " to " + plan.EndDate.Value.ToString("dd MMM yyyy") : "")
+                            </div>
+                        </div>
+                        <a asp-controller="MedicationPlans" asp-action="Details" asp-route-id="@plan.PlanId" class="btn-rosetta-success">Open plan</a>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.Orders.Count > 0)
+    {
+        <section class="mb-4">
+            <h3 class="h5 fw-bold mb-3" style="color: var(--dark-navy);">
+                My orders
+                <span class="rosetta-badge badge-status-placed">@Model.Orders.Count</span>
+            </h3>
+
+            <div class="rosetta-card p-3">
+                @for (var i = 0; i < Model.Orders.Count; i++)
+                {
+                    var order = Model.Orders[i];
+                    var rowClass = i == Model.Orders.Count - 1 ? "py-2" : "py-2 border-bottom";
+                    var badgeClass = order.Status switch
+                    {
+                        "Placed" => "badge-status-placed",
+                        "Confirmed" => "badge-status-confirmed",
+                        "Packed" => "badge-status-packed",
+                        "Delivered" => "badge-status-delivered",
+                        "Cancelled" => "badge-status-cancelled",
+                        var status when status.Contains("Review") => "badge-status-review",
+                        var status when status.Contains("Delivery") || status.Contains("Out") => "badge-status-delivery",
+                        _ => "badge-status-placed"
+                    };
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 @rowClass">
+                        <div>
+                            <div class="fw-bold" style="color: var(--dark-navy);">
+                                @order.OrderNumber
+                                <span class="rosetta-badge @badgeClass">@order.Status</span>
+                            </div>
+                            <div class="text-muted small">
+                                @order.CreatedAt.ToString("dd MMM yyyy") · @order.TotalAmount.ToString("0.00") EGP
+                            </div>
+                        </div>
+                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" class="btn-rosetta-success">Open order</a>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Term) && !Model.HasResults)
+    {
+        <div class="rosetta-card p-4 text-center">
+            <h3 class="h5 fw-bold" style="color: var(--dark-navy);">Nothing matched "@Model.Term"</h3>
+            <p class="text-muted mb-3">
+                Try a medicine name in English or Arabic, the name of one of your plans, or an order number.
+            </p>
+            <a asp-controller="Catalog" asp-action="Index" class="btn-rosetta-success">Browse the catalogue</a>
+        </div>
+    }
+</div>

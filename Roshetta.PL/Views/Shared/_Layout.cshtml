@@ -56,6 +56,12 @@
                     </a>
                 </li>
                 <li>
+                    <a asp-controller="Catalog" asp-action="Index" class="sidebar-link @(currentController == "Catalog" ? "active" : "")">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        <span>Catalogue</span>
+                    </a>
+                </li>
+                <li>
                     <a asp-controller="DoseEvents" asp-action="Today" class="sidebar-link @(currentController == "DoseEvents" || currentController == "MedicationPlans" || currentController == "MedicationSchedules" ? "active" : "")">
                         <i class="bi bi-file-earmark-plus"></i>
                         <span>My Medications</span>
@@ -163,9 +169,10 @@
                 }
 
                 <!-- Search Input Bar with dual magnifier icons matching Image 1 -->
-                <form asp-controller="Home" asp-action="Pharmacy" method="get" class="topbar-search-box" role="search">
+                <!-- The one search box on every page searches the medicine catalogue, so it lands on the catalogue results. -->
+                <form asp-controller="Catalog" asp-action="Search" method="get" class="topbar-search-box" role="search">
                     <i class="bi bi-search search-icon-left"></i>
-                    <input type="text" name="search" value="@(Context.Request.Query["search"].ToString())" class="topbar-search-input" placeholder="Search medicines..." id="topSearchInput" autocomplete="off" />
+                    <input type="text" name="term" value="@(Context.Request.Query["term"].ToString())" class="topbar-search-input" placeholder="Search medicines..." id="topSearchInput" autocomplete="off" />
                     <button type="submit" class="search-icon-right" aria-label="Search" style="background: none; border: 0; padding: 0; cursor: pointer;"><i class="bi bi-search"></i></button>
                 </form>
                 </div>

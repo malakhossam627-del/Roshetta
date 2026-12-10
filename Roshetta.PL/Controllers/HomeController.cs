@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Rosetta.DAL.Data.Contexts;
+using Roshetta.BLL.Services;
 using Roshetta.BLL.Services.Interfaces;
 using Roshetta.BLL.Services.Medication;
 using Roshetta.PL.Models;
@@ -115,20 +116,26 @@ namespace Roshetta.PL.Controllers
                 .Where(i => i.Product.IsActive)
                 .ToListAsync();
 
-            string Text(Rosetta.DAL.Entites.Pharmacy.Inventory i) => string.Join(" ",
-                i.Product.BrandNameEn, i.Product.BrandNameAr, i.Product.Medicine.NameEn,
-                i.Product.Medicine.NameAr, i.Product.Medicine.IntendedUse).ToLowerInvariant();
+            static string Text(Rosetta.DAL.Entites.Pharmacy.Inventory i) => MedicineSearch.Haystack(
+                i.Product.BrandNameEn, i.Product.BrandNameAr,
+                i.Product.Medicine.NameEn, i.Product.Medicine.NameAr, i.Product.Medicine.IntendedUse,
+                i.Product.Strength, i.Product.DosageForm, i.Product.PackSize);
+
+            // Folded once per medicine, so the category pills and the search box compare the same text.
+            var folded = all.ToDictionary(i => i.InventoryId, i => MedicineSearch.Normalize(Text(i)));
 
             IEnumerable<Rosetta.DAL.Entites.Pharmacy.Inventory> items = all;
 
             if (!string.IsNullOrEmpty(category) && CategoryKeywords.TryGetValue(category, out var words))
-                items = items.Where(i => { var t = Text(i); return words.Any(w => t.Contains(w)); });
-
-            if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLowerInvariant();
-                items = items.Where(i => Text(i).Contains(term));
+                var normalizedWords = words.Select(MedicineSearch.Normalize).ToArray();
+                items = items.Where(i => normalizedWords.Any(w => folded[i.InventoryId].Contains(w, StringComparison.Ordinal)));
             }
+
+            // Every word of the search has to appear in the medicine, in English or in Arabic.
+            var tokens = MedicineSearch.Tokenize(search);
+            if (tokens.Length > 0)
+                items = items.Where(i => MedicineSearch.Matches(Text(i), tokens));
 
             ViewBag.ActiveCategory = category ?? "All";
             ViewBag.Search = search?.Trim();

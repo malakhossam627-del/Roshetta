@@ -25,6 +25,8 @@ namespace Roshetta.BLL.Services
                     NameEn = p.Medicine.NameEn,
                     NameAr = p.Medicine.NameAr,
                     BrandNameEn = p.BrandNameEn,
+                    BrandNameAr = p.BrandNameAr,
+                    IntendedUse = p.Medicine.IntendedUse,
                     Strength = p.Strength,
                     DosageForm = p.DosageForm,
                     PackSize = p.PackSize,
@@ -80,16 +82,21 @@ namespace Roshetta.BLL.Services
 
         public async Task<List<CatalogItemViewModel>> SearchAsync(string term)
         {
-            if (string.IsNullOrWhiteSpace(term))
-                return await GetAllAsync();
+            var all = await GetAllAsync();
+            return Filter(all, term);
+        }
 
-            var t = term.Trim().ToLower();
+        /// <summary>
+        /// Narrows a catalogue list to the medicines matching every word of the search, in English or
+        /// in Arabic and whichever way the name is spelled. A blank search returns the list unchanged,
+        /// so the catalogue keeps showing its medicines without one.
+        /// </summary>
+        public static List<CatalogItemViewModel> Filter(IEnumerable<CatalogItemViewModel> items, string? term)
+        {
+            var tokens = MedicineSearch.Tokenize(term);
+            if (tokens.Length == 0) return items.ToList();
 
-            return await BaseQuery()
-                .Where(x => x.NameEn.ToLower().Contains(t)
-                         || x.NameAr.Contains(t)
-                         || (x.BrandNameEn != null && x.BrandNameEn.ToLower().Contains(t)))
-                .ToListAsync();
+            return items.Where(i => MedicineSearch.Matches(i.SearchText, tokens)).ToList();
         }
     }
 }

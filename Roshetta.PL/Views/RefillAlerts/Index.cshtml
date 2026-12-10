@@ -10,7 +10,7 @@
       <div><div class="rm-name">@a.MedicineName</div><div class="rm-sub">About @a.DaysLeft day@(a.DaysLeft == 1 ? "" : "s") left</div></div>
       <span class="rm-pill @(a.DaysLeft <= 3 ? "skipped" : "pending")">@(a.DaysLeft <= 3 ? "Running out" : "Refill soon")</span>
       <div class="rm-actions">
-        <a class="rm-btn" asp-controller="Catalog" asp-action="Search" asp-route-q="@a.MedicineName">Order refill</a>
+        <a class="rm-btn" asp-controller="Catalog" asp-action="Search" asp-route-term="@a.MedicineName">Order refill</a>
         <form asp-action="Dismiss" asp-route-id="@a.Id" method="post"><button class="rm-btn ghost">Dismiss</button></form>
       </div>
     </div>

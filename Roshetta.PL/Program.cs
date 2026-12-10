@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Rosetta.DAL.Data;
 using Rosetta.DAL.Data.Contexts;
 using Rosetta.DAL.Data.Seed;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -106,6 +107,9 @@ namespace Roshetta.PL
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<RoshettaDbContext>();
                 dbContext.Database.EnsureCreated();
+                // EnsureCreated never alters an existing database, so repair the columns it is missing
+                // before the seeders and the pages run. No-op on the in-memory provider.
+                SchemaGuard.EnsureColumnsAsync(dbContext, app.Logger).GetAwaiter().GetResult();
                 DemoDataSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 AccessSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
                 SafetyModuleSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
